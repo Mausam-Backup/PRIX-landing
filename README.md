@@ -58,8 +58,8 @@ frontend/
 ├── index.html          # Page content, SVG sprite, workflow scenes, starter YAML, FAQ
 ├── package.json        # npm scripts (dev, start, build, draw, landscape)
 ├── src/
-│   ├── styles/         # style, themes, sections, experience, studio, passages, network
-│   └── scripts/        # main, motion, experience, studio, passages, network
+│   ├── styles/         # style, themes, sections, experience, studio, passages, network, workbench, dark, horizon
+│   └── scripts/        # main, motion, experience, studio, passages, network, workbench, horizon
 ├── assets/
 │   ├── fonts/          # Self-hosted .woff2 fonts
 │   ├── images/         # paper.svg, prix.svg, social.png, waterfront.svg
@@ -74,7 +74,9 @@ frontend/
 - `src/styles/sections.css` styles the walkthrough, architecture diagrams, setup, and FAQ.
 - `src/scripts/main.js` controls navigation, the walkthrough, the sample calculator, and provider-specific YAML. The code uses native scrolling on touch screens. A local copy of Lenis smooths mouse-wheel input. Reduced motion disables scroll smoothing and reduces the number of typing frames.
 - `tools/draw.mjs` defines the isometric artwork. Run `npm run draw` after editing the generator to rebuild the inline illustration and `assets/images/prix.svg`. Preserve the machine comment markers in `index.html`. The separate social image is a 1200 × 630 browser capture.
-- `tools/landscape.mjs` draws the layered waterfront in the footer. Run `npm run landscape` to regenerate `assets/images/waterfront.svg`. The sky and rising sun are drawn in `src/styles/studio.css`.
+- `tools/landscape.mjs` draws the layered waterfront base (`assets/images/waterfront.svg`). Run `npm run landscape` to regenerate it. The sky, rising sun, and animated clouds, birds, boats, walkers, animals, lights, and water ripples live in `src/styles/horizon.css` and `src/scripts/horizon.js`.
+- `src/styles/workbench.css` and `src/scripts/workbench.js` extend `#setup` into a 4-zone IDE workbench with an interactive Git DAG commit tree, split/unified diff viewer, MCP context bundle preview, and PR checks.
+- `src/styles/dark.css` implements the unified obsidian + satin-volt dark mode system (keeping light mode separate and untouched).
 - `assets/` organizes self-hosted fonts (`fonts/`), images and SVGs (`images/`), third-party runtime libraries (`vendor/`), and their licenses (`licenses/`).
 - `src/scripts/experience.js` and `src/styles/experience.css` handle the quantity probe, FAQ search and topic filters, theme selector, configuration controls, and contact area. Replace `hello@prix.example` in `index.html` and remove the placeholder label when a public address is ready. The GitHub issue link works independently.
 - `src/styles/themes.css` defines dark mode. The page starts with the system preference and saves explicit choices locally in this browser.
