@@ -79,7 +79,7 @@ frontend/
 - `src/styles/dark.css` implements the unified obsidian + satin-volt dark mode system (keeping light mode separate and untouched).
 - `assets/` organizes self-hosted fonts (`fonts/`), images and SVGs (`images/`), third-party runtime libraries (`vendor/`), and their licenses (`licenses/`).
 - `src/scripts/experience.js` and `src/styles/experience.css` handle the quantity probe, FAQ search and topic filters, theme selector, configuration controls, and contact area. Replace `hello@prix.example` in `index.html` and remove the placeholder label when a public address is ready. The GitHub issue link works independently.
-- `src/styles/themes.css` defines dark mode. The page starts with the system preference and saves explicit choices locally in this browser.
+- `src/styles/themes.css` defines dark mode. The page always starts in light mode by default and saves explicit theme choices locally in this browser.
 - `src/scripts/motion.js` projects the tile into the SVG board and controls the automated opening animation, the chip’s landing, the circuit lights, scroll cues, and sequential typing in each review step.
 - `src/scripts/passages.js` and `src/styles/passages.css` handle the logo loop, the transitions between sections, the workspace beam and the responsive FAQ layout.
 - `src/scripts/network.js` and `src/styles/network.css` handle the hero shortcuts, sound preferences, interactive map, SVG routes and canvas lights.

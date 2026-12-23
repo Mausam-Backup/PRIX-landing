@@ -18,7 +18,7 @@
       window.addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("booting"), {once:true});
       let theme;
       try { theme = localStorage.getItem("prix-theme") } catch {}
-      document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme === "dark" || theme === "light" ? theme : "light";
     })();
   </script>
   <title>PRIX — AI code review for GitHub</title>
