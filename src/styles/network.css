@@ -192,27 +192,46 @@
   .satellites{display:none}
   #explore-title{font-size:clamp(2.25rem,10vw,3.25rem)}
   .impact-heading p{font-size:1rem;max-width:32ch;margin-top:16px}
-  .routing{height:442px;max-width:495px;margin-top:21px}
-  .node{width:47%;height:82px;top:11%;left:25%;border-radius:14px;justify-content:center;padding:0 6px}
-  .input-file,.paper-slip{left:75%}
+  /* Simplified, uncluttered mobile flow map (desktop view untouched). */
+  .routing{height:386px;max-width:440px;margin-top:20px}
+  .routing:before,.routing:after,.dial{display:none}
+  .net .etch,.net .rib{display:none}
+  .net .line{stroke-width:1.45;opacity:.75}
+  .node,.logic-gate,.calc-amount{
+    background:var(--base);
+    box-shadow:0 2px 8px -3px rgba(32,18,46,.08);
+  }
+  .node:is([aria-pressed=true],:hover,:focus-within),.logic-gate:is(:hover,[aria-pressed=true]){
+    border-color:var(--live);
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--live) 14%,transparent);
+  }
+  .node{
+    width:46%;height:74px;top:11%;left:24%;border-radius:14px;
+    flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:2px;padding:0 8px;
+  }
+  .node .node-face{display:none}
+  .input-file,.paper-slip{left:76%}
   .payment,.paper-slip{top:89%}
-  .node:after,.payment:after,.paper-slip:after{left:50%;top:100%}
+  .node:after,.payment:after,.paper-slip:after{left:50%;top:100%;width:7px;height:7px;border-width:2px;box-shadow:0 0 0 2px var(--base)}
   .payment:after,.paper-slip:after{top:0}
-  .logic-gate,.logic-gate[data-port=fork]{left:50%;top:29%;width:36px}
-  .logic-gate[data-port=fork]{top:71%}
-  .engine{width:64px}
-  .dial{width:211%;height:211%}
-  .calc-amount{top:50%;left:16%;font-size:.73rem;padding:7px 9px}
-  .calc-caption{top:50%;left:85%;font-size:.7rem;background:var(--paper);padding:3px}
-  .qty-input button{width:32px;height:32px}
-  .input-qty .node-face{display:none}
-  .input-qty .node-title{text-align:center}
-  .node-title{font-size:clamp(.66rem,2.9vw,.8rem)}
-  .node code{font-size:1.05rem}
-  .bill{font-size:1.22rem}
-  .trace-controls{margin-top:20px;gap:6px}
-  .version-select button{padding:0 10px;font-size:.82rem;gap:6px}
-  .trace-caption{flex-direction:column;margin-top:14px;gap:7px;min-height:79px;justify-content:start;font-size:.93rem;line-height:1.45;text-wrap:balance}
+  .logic-gate,.logic-gate[data-port=fork]{left:50%;top:30.5%;width:32px}
+  .logic-gate[data-port=fork]{top:69.5%}
+  .engine{width:56px}
+  .die{box-shadow:0 3px 0 -1px #8f849e,0 6px 14px rgba(40,19,64,.22)}
+  .calc-amount{top:50%;left:17%;font-size:.71rem;padding:6px 9px;border-radius:8px}
+  .calc-caption{top:50%;left:83%;font-size:.68rem;background:var(--paper);padding:3px 6px}
+  .qty-input{justify-content:center;gap:4px;margin:4px 0 0}
+  .qty-input button{width:28px;height:28px;font-size:.98rem}
+  #item-count{font-size:1.05rem;min-width:1.25em}
+  .node-title{font-size:.69rem}
+  .node code{font-size:.98rem;margin-top:4px}
+  .bill{font-size:1.14rem;margin-top:3px}
+  .trace-controls{margin-top:16px;gap:8px;flex-wrap:nowrap}
+  .version-select{padding:3px;gap:2px}
+  .version-select button{padding:0 12px;min-height:36px;font-size:.82rem;gap:5px;white-space:nowrap}
+  #trace-play{width:36px;height:36px;flex:none}
+  .trace-caption{flex-direction:column;margin-top:14px;gap:7px;min-height:74px;justify-content:start;font-size:.9rem;line-height:1.45;text-wrap:balance}
 }
 @media(max-width:760px) and (max-height:879px){
   #explorer{padding-top:18px}

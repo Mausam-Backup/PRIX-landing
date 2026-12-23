@@ -159,7 +159,7 @@
           [[x,y+t],[elbow-t*dir,y+t],[end+offset-t*dir,cy+side*38+t],[end+offset-t*dir,cy+side*18],[end,cy]];
         return out?p.reverse():p;
       };
-      for(const k of [-6,6])path(group,run(k),"rib",12);
+      if(!narrow)for(const k of [-6,6])path(group,run(k),"rib",12);
       const line=path(group,run(0),"line",16);
       beam(line,+out,[0,.35,.08,.49][index]);
       if(!narrow){
@@ -171,11 +171,11 @@
     }
     for(const [origin,target,index] of [[gx,cx,0],[cx,fx,1]]){
       const group=draw(tracks,"g",{class:index?"out":"in"});
-      for(const k of [-1,1]){
+      if(!narrow)for(const k of [-1,1]){
         const a=index?target:origin,b=index?origin:target;
         const trunk=[[a,cy+k*6],[a+(b-a)*.3,cy+k*6],[a+(b-a)*.46,cy+k*20],[b,cy+k*20]];
         path(group,trunk,"rib",8);
-        if(!narrow)via(group,trunk[2][0]+(index?-13:13),cy+k*20,3);
+        via(group,trunk[2][0]+(index?-13:13),cy+k*20,3);
       }
       const main=path(group,[
         [origin+(index?ports.engine:ports.gate).offsetWidth/2,cy],
@@ -185,23 +185,19 @@
     }
     const rate=port("rate");
     beam(path(tracks,[rate,[cx,cy]],"line"),0,.53,true);
-    // Faint auxiliary routes terminate at plated vias. Leave the text clear.
-    for(const s of [-1,1])for(const k of [-1,1]){
+    // Faint auxiliary routes terminate at plated vias on desktop; keep mobile clean and quiet.
+    if(!narrow)for(const s of [-1,1])for(const k of [-1,1]){
       const x=t=>cx+s*t*length,y=t=>cy+k*t*span;
-      const points=narrow?
-        [[x(.09),y(.12)],[x(.16),y(.12)],[x(.21),y(.19)],[x(.21),y(.39)],[x(.18),y(.43)]]:
-        [[x(.015),y(.2)],[x(.078),y(.2)],[x(.115),y(.091)],[x(.19),y(.091)],[x(.223),y(.017)],[x(.37),y(.017)]];
+      const points=[[x(.015),y(.2)],[x(.078),y(.2)],[x(.115),y(.091)],[x(.19),y(.091)],[x(.223),y(.017)],[x(.37),y(.017)]];
       const wire=path(detail,points,"",9);
-      if(!narrow){
-        beam(wire,s>0?1:0,k*.2+s*.13,true);
-        const branch=[[x(.12),y(.091)],[x(.148),y(.091)],[x(.17),y(.17)],[x(.17),y(.31)]];
-        path(detail,branch,"guide",11);
-        via(detail,...branch.at(-1),3);
-        const ruler=[[x(.3),y(.25)],[x(.49),y(.25)],[x(.517),y(.16)],[x(.54),y(.16)]];
-        path(detail,ruler,"",10);via(detail,...ruler.at(-1),3);
-      }
+      beam(wire,s>0?1:0,k*.2+s*.13,true);
+      const branch=[[x(.12),y(.091)],[x(.148),y(.091)],[x(.17),y(.17)],[x(.17),y(.31)]];
+      path(detail,branch,"guide",11);
+      via(detail,...branch.at(-1),3);
+      const ruler=[[x(.3),y(.25)],[x(.49),y(.25)],[x(.517),y(.16)],[x(.54),y(.16)]];
+      path(detail,ruler,"",10);via(detail,...ruler.at(-1),3);
       via(detail,...points.at(-1),3);
-      for(const [a,b] of (narrow?[[.1,.45]]:[[.11,.43],[.455,.025],[.505,.42]])){
+      for(const [a,b] of [[.11,.43],[.455,.025],[.505,.42]]){
         const [u,v]=at(x(a),y(b));
         draw(detail,"path",{d:"M"+(u-4)+" "+v+"h8m-4 -4v8"});
       }
@@ -230,6 +226,14 @@
       ctx.moveTo(a.x,a.y);
       for(let i=tail+1;i<=head;i++)ctx.lineTo(points[i].x,points[i].y);
       ctx.strokeStyle=gradient;
+      if(small.matches){
+        ctx.globalAlpha=quiet?.12:.18;ctx.lineWidth=quiet?3:5;ctx.stroke();
+        ctx.globalAlpha=quiet?.45:.92;ctx.lineWidth=quiet?1.2:2;ctx.stroke();
+        if(quiet)continue;
+        ctx.beginPath();ctx.arc(b.x,b.y,2.2,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+        ctx.beginPath();ctx.arc(b.x,b.y,1.1,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+        continue;
+      }
       ctx.globalAlpha=quiet ? .1 : .08;ctx.lineWidth=quiet?5:15;ctx.stroke();
       if(!quiet){ctx.globalAlpha=.21;ctx.lineWidth=8;ctx.stroke()}
       ctx.globalAlpha=quiet ? .5 : 1;ctx.lineWidth=quiet?1.6:3.2;ctx.stroke();
