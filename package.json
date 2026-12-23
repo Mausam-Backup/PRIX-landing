@@ -1,0 +1,14 @@
+{
+  "name": "prix-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "landscape": "node tools/landscape.mjs",
+    "draw": "node tools/draw.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
