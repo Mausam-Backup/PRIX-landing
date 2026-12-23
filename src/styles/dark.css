@@ -68,10 +68,10 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
 [data-theme=dark] .mast .repo{color:var(--ink)}
 [data-theme=dark] .mast .repo:hover{color:#ffffff}
 [data-theme=dark] .mast .repo svg{color:currentColor;fill:currentColor}
-[data-theme=dark] .mast #theme,[data-theme=dark] .mast .toggle{background:transparent;border:0;box-shadow:none;color:var(--soft)}
-[data-theme=dark] .mast #theme svg{fill:none;stroke:currentColor}
+[data-theme=dark] .mast #theme,[data-theme=dark] .mast .toggle{background:transparent;border:0;box-shadow:none;color:var(--ink)}
+[data-theme=dark] .mast #theme svg,[data-theme=dark] .mast .toggle svg{color:var(--ink);fill:none;stroke:currentColor}
 [data-theme=dark] .mast #theme:hover,[data-theme=dark] .mast .toggle:hover{background:rgba(255,255,255,.09);color:#ffffff}
-[data-theme=dark] .mast #theme:hover svg{stroke:#ffffff}
+[data-theme=dark] .mast #theme:hover svg,[data-theme=dark] .mast .toggle:hover svg{color:#ffffff;stroke:#ffffff}
 [data-theme=dark] .mast .toggle span{background:var(--ink)}
 [data-theme=dark] .mast .button.small{background:var(--ink);color:#0c0c10;border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.28)}
 [data-theme=dark] .mast .button.small:hover{background:#ffffff;color:#000}
@@ -82,6 +82,12 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
 /* --------------------------------------------------------------------------
    2. HERO TRIPTYCH: Quiet obsidian chassis, ONE signature 3D volt chip wafer
    -------------------------------------------------------------------------- */
+@property --hb-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.hero .hero-shell{position:relative;margin:clamp(13px,1.35vw,24px) auto 18px;isolation:isolate}
+.hero .hero-shell>.hero-inner{margin:0!important;width:100%!important;max-width:none!important}
+@media(max-width:760px){
+  .hero .hero-shell{max-width:520px;margin:15px auto 19px}
+}
 [data-theme=dark] .hero{position:relative;isolation:isolate;overflow:visible}
 [data-theme=dark] .hero:before{
   content:"";
@@ -94,6 +100,62 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
   filter:blur(52px);
   opacity:.95;
   transform:translateZ(0);
+}
+/* Glowing dual-comet beam tracing all 4 rounded corners of the entire hero container */
+[data-theme=dark] .hero .hero-shell:before,
+[data-theme=dark] .hero .hero-shell:after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  --hb-angle:0deg;
+  background:conic-gradient(
+    from var(--hb-angle),
+    rgba(255,255,255,.04) 0deg,
+    rgba(255,255,255,.04) 56deg,
+    rgba(212,242,68,.55) 84deg,
+    rgba(248,255,204,.98) 93deg,
+    rgba(212,242,68,.24) 110deg,
+    rgba(255,255,255,.04) 136deg,
+    rgba(255,255,255,.04) 236deg,
+    rgba(236,236,241,.42) 264deg,
+    rgba(255,255,255,.85) 273deg,
+    rgba(236,236,241,.18) 292deg,
+    rgba(255,255,255,.04) 318deg
+  );
+  animation:hb-orbit 11s linear infinite;
+  will-change:background;
+}
+[data-theme=dark] .hero .hero-shell:before{
+  inset:-1.5px;
+  border-radius:19.5px;
+  padding:1.5px;
+  z-index:4;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+[data-theme=dark] .hero .hero-shell:after{
+  inset:-4px;
+  border-radius:22px;
+  z-index:-1;
+  filter:blur(18px);
+  opacity:.52;
+}
+.still:not(.beam-paused)[data-theme=dark] .hero .hero-shell:before,
+.still:not(.beam-paused)[data-theme=dark] .hero .hero-shell:after,
+[data-theme=dark] .still:not(.beam-paused) .hero .hero-shell:before,
+[data-theme=dark] .still:not(.beam-paused) .hero .hero-shell:after{
+  animation:hb-orbit 11s linear infinite!important;
+}
+[data-theme=dark] body.beam-paused .hero .hero-shell:before,
+[data-theme=dark] body.beam-paused .hero .hero-shell:after{
+  animation-play-state:paused!important;
+  opacity:.25;
+}
+@keyframes hb-orbit{
+  from{--hb-angle:0deg}
+  to{--hb-angle:360deg}
 }
 [data-theme=dark] .hero .hero-inner{
   position:relative;
