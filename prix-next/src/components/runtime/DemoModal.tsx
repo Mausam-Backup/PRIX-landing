@@ -415,7 +415,7 @@ export function DemoModal() {
                 onDoubleClick={resetPosition}
                 title={isMobile ? undefined : 'Drag to move · Double-click to center'}
               >
-                <div className="demo-meta">
+                <div className="dm-meta">
                   <span className="demo-live-dot" aria-hidden="true" />
                   <span className="demo-title">
                     PRIX Demo · {isMobile ? '9:16' : '16:9'}

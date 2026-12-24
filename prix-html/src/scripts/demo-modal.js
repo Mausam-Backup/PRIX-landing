@@ -85,7 +85,7 @@
       '<div class="demo-stage">' +
       '<video class="demo-video" src="' + src + '"' + (mob ? "" : ' poster="assets/video/poster.jpg"') + ' playsinline preload="metadata"></video>' +
       '<div class="demo-top-chrome" title="' + (mob ? "" : "Drag to move · Double-click to center") + '">' +
-      '<div class="demo-meta"><span class="demo-live-dot"></span><span class="demo-title">PRIX Demo · ' + (mob ? "9:16" : "16:9") + '</span></div>' +
+      '<div class="dm-meta"><span class="demo-live-dot"></span><span class="demo-title">PRIX Demo · ' + (mob ? "9:16" : "16:9") + '</span></div>' +
       (mob ? "" : '<span class="demo-grip-pill" aria-hidden="true"></span>') +
       '<div class="demo-win-actions">' +
       '<button type="button" class="demo-icon-btn" data-pip aria-label="Minimize to corner">' + pipMinSvg + '</button>' +
