@@ -1,0 +1,406 @@
+/* PRIX Cinema Demo Player — Draggable desktop window, PiP dock, rotating showreel ring. */
+
+/* Rotating circular "play showreel" floating pill (bottom-right launcher on desktop) */
+.reel-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 60;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(48, 21, 47, 0.16);
+  background: rgba(252, 250, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(32, 14, 38, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #18131d;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1), background-color 0.25s, box-shadow 0.25s;
+}
+
+.reel-fab:hover {
+  transform: scale(1.08);
+  background: #d9f747;
+  border-color: #b7d31e;
+  box-shadow: 0 16px 38px rgba(154, 189, 14, 0.34);
+}
+
+.reel-fab:active {
+  transform: scale(0.96);
+}
+
+.reel-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: reel-spin 11s linear infinite;
+  pointer-events: none;
+}
+
+.reel-fab:hover .reel-ring {
+  animation-duration: 5.5s;
+}
+
+.reel-ring text {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  fill: currentColor;
+}
+
+.reel-play-tri {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  transform: translateX(2px);
+}
+
+@keyframes reel-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+[data-theme="dark"] .reel-fab {
+  background: rgba(24, 24, 31, 0.82);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4f4f8;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .reel-fab:hover {
+  background: #d4f244;
+  border-color: #d4f244;
+  color: #111308;
+}
+
+/* Modal backdrop */
+.demo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(12, 10, 16, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: demo-fade 0.22s ease forwards;
+}
+
+/* In PiP mode, let users keep scrolling/clicking the page underneath! */
+.demo-backdrop.is-pip {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 22px;
+}
+
+@keyframes demo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Movable floating cinema window */
+.demo-window {
+  position: relative;
+  pointer-events: auto;
+  width: min(980px, 94vw);
+  border-radius: 18px;
+  background: #0e0e13;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.64), 0 0 0 1px rgba(217, 247, 71, 0.08);
+  overflow: hidden;
+  color: #ececf1;
+  user-select: none;
+  will-change: transform;
+  animation: demo-pop 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.demo-window.is-vertical {
+  width: min(392px, 90vw);
+}
+
+.demo-window.is-pip {
+  width: min(400px, 86vw);
+  border-radius: 14px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58), 0 0 0 1.5px rgba(217, 247, 71, 0.28);
+}
+
+.demo-window.is-pip.is-vertical {
+  width: min(230px, 56vw);
+}
+
+.demo-window.is-dragging {
+  animation: none;
+  box-shadow: 0 40px 96px rgba(0, 0, 0, 0.72), 0 0 0 1.5px rgba(217, 247, 71, 0.42);
+}
+
+@keyframes demo-pop {
+  from { opacity: 0; scale: 0.94; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* Draggable top bar */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  padding: 0 12px 0 16px;
+  background: #15151c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: grab;
+  touch-action: none;
+}
+
+.demo-window.is-dragging .demo-bar {
+  cursor: grabbing;
+}
+
+.demo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 0.78rem/1 var(--mono);
+  color: #c8c8d4;
+  letter-spacing: 0.04em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9f747;
+  flex-shrink: 0;
+}
+
+.demo-drag-hint {
+  color: #7c7c8c;
+  font-size: 0.72rem;
+}
+
+.demo-win-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.demo-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d8d8e4;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.demo-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.demo-icon-btn.close:hover {
+  background: #ad3318;
+  border-color: #d14829;
+  color: #fff;
+}
+
+.demo-icon-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Video viewport */
+.demo-stage {
+  position: relative;
+  width: 100%;
+  background: #060608;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.demo-window.is-vertical .demo-stage {
+  aspect-ratio: 9 / 16;
+  max-height: 72vh;
+  margin-inline: auto;
+}
+
+.demo-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #060608;
+}
+
+/* Center rotating showreel overlay when paused */
+.demo-center-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(14, 14, 19, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f6f6fa;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.25, 1), background-color 0.22s, color 0.22s;
+}
+
+.demo-center-play:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #d9f747;
+  color: #111308;
+  border-color: #d9f747;
+}
+
+.demo-center-play .reel-ring {
+  animation-duration: 10s;
+}
+
+.demo-window.is-pip .demo-center-play {
+  width: 68px;
+  height: 68px;
+}
+
+/* Bottom custom playback bar */
+.demo-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #121218;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.demo-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #f2f2f7;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 0.16s, color 0.16s;
+}
+
+.demo-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #d9f747;
+}
+
+.demo-ctrl-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.demo-ctrl-btn svg.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.demo-scrub {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.demo-scrub input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(
+    to right,
+    #d9f747 0%,
+    #d9f747 var(--progress, 0%),
+    rgba(255, 255, 255, 0.2) var(--progress, 0%),
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.demo-scrub input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #d9f747;
+  border: 2px solid #0e0e13;
+  box-shadow: 0 0 0 2px rgba(217, 247, 71, 0.35);
+}
+
+.demo-time {
+  font: 400 0.74rem/1 var(--mono);
+  color: #a8a8b6;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .demo-drag-hint {
+    display: none;
+  }
+
+  .reel-fab {
+    width: 78px;
+    height: 78px;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .demo-controls {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+}

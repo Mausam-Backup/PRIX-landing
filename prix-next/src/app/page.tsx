@@ -5,6 +5,7 @@ import { BootIntro } from '@/components/sections/BootIntro';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { CompatBar } from '@/components/sections/CompatBar';
 import { PrixRuntime } from '@/components/runtime/PrixRuntime';
+import { DemoModal } from '@/components/runtime/DemoModal';
 
 // Code-split below-the-fold sections into independent Next.js chunks (SSR preserved for instant SEO/LCP & DOM parity)
 const WorkflowSection = dynamic(
@@ -62,6 +63,7 @@ export default function HomePage() {
         <ContactSection />
       </main>
       <SiteFooter />
+      <DemoModal />
       <PrixRuntime />
     </>
   );

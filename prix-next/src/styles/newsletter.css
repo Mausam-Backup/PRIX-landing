@@ -260,15 +260,15 @@
   100% { opacity: 0; transform: translate(208px, -8px) rotate(-18deg) scale(0.75); }
 }
 
-/* Phase 2: CONFIRMED PILL with stroke-drawn SVG checkmark */
+/* Phase 2: CONFIRMED PILL — AMOLED matte black matching navbar! */
 .nl-box.is-sent .nl-form {
   width: 100%;
-  padding: 5px 16px 5px 8px;
+  padding: 5px 8px 5px 8px;
   justify-content: space-between;
-  background: #173a2c;
-  border-color: #2c6a50;
-  color: #f3fff7;
-  box-shadow: 0 12px 28px rgba(23, 58, 44, 0.22);
+  background: linear-gradient(180deg, #1a1a1f 0%, #101014 100%);
+  border-color: #2b2b33;
+  color: #f4f4f6;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .contact-book .nl-confirmed,
@@ -276,41 +276,42 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
-  animation: nl-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: nl-fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes nl-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .nl-check-svg {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
+  display: block;
 }
 
 .nl-check-ring {
   fill: #d9f747;
-  stroke: #d9f747;
-  stroke-width: 2;
+  stroke: none;
 }
 
 .nl-check-tick {
   fill: none;
-  stroke: #14261c;
-  stroke-width: 2.8;
+  stroke: #101014;
+  stroke-width: 3.1;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-  animation: nl-tick-draw 0.42s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: nl-tick-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes nl-tick-draw {
+  from { stroke-dashoffset: 28; }
   to { stroke-dashoffset: 0; }
 }
 
@@ -323,13 +324,13 @@
 }
 
 .nl-confirm-copy strong {
-  font: 620 0.88rem/1.1 Geist, Arial, sans-serif;
-  color: #f5fff8;
+  font: 620 0.88rem/1.12 Geist, Arial, sans-serif;
+  color: #f4f4f6;
 }
 
 .nl-confirm-copy span {
   font: 400 0.74rem/1.2 var(--mono);
-  color: #b7e5cc;
+  color: #b4b4c2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -337,18 +338,20 @@
 
 .nl-reset {
   border: 0;
-  background: rgba(255, 255, 255, 0.12);
-  color: #e6fcef;
-  padding: 6px 12px;
+  background: #f5f5ee;
+  color: #141418;
+  padding: 0 14px;
+  height: 34px;
   border-radius: 999px;
-  font: 520 0.75rem/1 Geist, Arial, sans-serif;
+  font: 600 0.76rem/1 Geist, Arial, sans-serif;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, transform 0.16s;
 }
 
 .nl-reset:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: #ffffff;
+  transform: translateY(-1px);
 }
 
 .nl-hint {
@@ -436,8 +439,8 @@
 }
 
 [data-theme="dark"] .nl-box.is-sent .nl-form {
-  background: #152b22;
-  border-color: #3a7c5f;
+  background: linear-gradient(180deg, #16161b 0%, #0d0d11 100%);
+  border-color: rgba(212, 242, 68, 0.42);
 }
 
 [data-theme="dark"] .nl-hint {
