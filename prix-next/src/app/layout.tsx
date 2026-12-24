@@ -1,20 +1,105 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE } from '@/lib/site';
 import './globals.css';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: SITE.themeColorLight },
+    { media: '(prefers-color-scheme: dark)', color: SITE.themeColorDark },
+  ],
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mausam5055.github.io/prix-landing-page/'),
-  title: 'PRIX — AI code review for GitHub',
-  description:
-    'Trace downstream changes and check suggested fixes in your GitHub pull requests with PRIX, an open-source AI code reviewer for GitHub Actions.',
-  icons: {
-    icon: '/assets/images/prix.svg',
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: SITE.title,
+    template: SITE.titleTemplate,
+  },
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [...SITE.keywords],
+  authors: [{ name: SITE.author, url: SITE.authorUrl }],
+  creator: SITE.author,
+  publisher: SITE.name,
+  category: 'Developer Tools',
+  alternates: {
+    canonical: SITE.url,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
   openGraph: {
-    title: 'PRIX — AI code review for GitHub',
-    description:
-      'Follow a pull request from its first diff to a checked suggestion. Run PRIX in GitHub Actions with Groq or OpenAI.',
     type: 'website',
-    images: ['/assets/images/social.png'],
+    locale: SITE.locale,
+    url: SITE.url,
+    siteName: SITE.name,
+    title: SITE.title,
+    description: SITE.socialDescription,
+    images: [
+      {
+        url: SITE.ogImage,
+        secureUrl: SITE.ogImage,
+        type: 'image/jpeg',
+        width: 1200,
+        height: 630,
+        alt: SITE.ogAlt,
+      },
+      {
+        url: SITE.ogSquare,
+        secureUrl: SITE.ogSquare,
+        type: 'image/jpeg',
+        width: 1080,
+        height: 1080,
+        alt: SITE.ogAlt,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE.title,
+    description: SITE.socialDescription,
+    images: [
+      {
+        url: SITE.ogImage,
+        alt: SITE.ogAlt,
+      },
+    ],
+  },
+  icons: {
+    icon: [
+      { url: '/assets/images/prix.svg', type: 'image/svg+xml' },
+      { url: '/assets/images/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/assets/images/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+    ],
+    shortcut: '/assets/images/favicon-32x32.png',
+    apple: [{ url: '/assets/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: SITE.name,
+    statusBarStyle: 'black-translucent',
+  },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+  other: {
+    'msapplication-TileColor': SITE.brandColor,
+    'og:image:itemprop': 'image',
   },
 };
 
@@ -42,8 +127,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <link rel="preload" href="/assets/fonts/display.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
+        <JsonLd />
       </head>
       <body id="top">{children}</body>
     </html>

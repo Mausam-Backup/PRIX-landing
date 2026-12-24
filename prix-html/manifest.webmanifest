@@ -1,0 +1,28 @@
+{
+  "name": "PRIX — AI code review for GitHub",
+  "short_name": "PRIX",
+  "description": "Follow a pull request from its first diff to a checked suggestion. Run PRIX in GitHub Actions with Groq or OpenAI.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FCFAFF",
+  "theme_color": "#30152F",
+  "icons": [
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/prix.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

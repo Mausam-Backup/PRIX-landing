@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prix-landing-page.vercel.app/sitemap.xml
+Host: https://prix-landing-page.vercel.app
