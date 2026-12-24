@@ -3,7 +3,11 @@
  * Replace the default placeholder Vercel URL via NEXT_PUBLIC_SITE_URL once deployed.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://prix-landing-page.vercel.app'
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : '') ||
+  'https://prix-landing-page.vercel.app'
 ).replace(/\/+$/, '');
 
 export const SITE = {

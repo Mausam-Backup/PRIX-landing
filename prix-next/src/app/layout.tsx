@@ -56,14 +56,6 @@ export const metadata: Metadata = {
         height: 630,
         alt: SITE.ogAlt,
       },
-      {
-        url: SITE.ogSquare,
-        secureUrl: SITE.ogSquare,
-        type: 'image/jpeg',
-        width: 1080,
-        height: 1080,
-        alt: SITE.ogAlt,
-      },
     ],
   },
   twitter: {

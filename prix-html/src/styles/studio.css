@@ -92,7 +92,7 @@
 .step.current .step-name{font-weight:640}
 .step.current .number{color:#30152f}
 [data-theme=dark] .circled path{stroke:#a1f1bc}
-.lab-title{display:flex;gap:32px;justify-content:space-between;align-items:end}
+.lab-title{display:flex;gap:32px;justify-content:space-between;align-items:flex-end}
 .lab-title p,.invitation p{font-size:clamp(1.02rem,1.25vw,1.2rem);line-height:1.6;color:var(--soft);letter-spacing:-.017em;margin-top:16px}
 #setup{padding:clamp(54px,6vw,105px) 0 var(--gap)}
 .lab-title p{max-width:40ch;margin:0 0 5px}
@@ -122,7 +122,7 @@
 .settings .options input:checked:before{transform:translateX(14px)}
 .settings #config-description,.lab-note p{font-size:.86rem;line-height:1.55;color:var(--sub)}
 .settings #config-description{margin:0 0 22px}
-.lab-note{display:flex;align-items:start;gap:9px;padding:16px 0 15px;border-top:1px solid var(--seam);margin-top:auto}
+.lab-note{display:flex;align-items:flex-start;gap:9px;padding:16px 0 15px;border-top:1px solid var(--seam);margin-top:auto}
 .lab-note svg{width:16px;margin-top:3px;color:#dfc9ff}
 .lab-note code{color:#d8fb68;font-size:.81rem;white-space:nowrap}
 .all-options{align-self:flex-start;font-size:.87rem;line-height:1.8;text-underline-offset:4px;text-decoration:underline}
@@ -225,7 +225,7 @@
 .contact-book svg.icon{color:#dbc2ee;width:19px}
 .contact-book small{font:.79rem var(--mono);color:#d4c3da}
 .end-grid{display:grid;grid-template-columns:2.25fr 1fr 1fr .8fr;gap:24px;padding:26px 0 72px}
-.end-grid>div{display:flex;flex-direction:column;align-items:start}
+.end-grid>div{display:flex;flex-direction:column;align-items:flex-start}
 .end-grid .wordmark svg{fill:var(--accent)}
 .end-grid b{font-weight:540;font-size:1rem;margin-bottom:14px}
 .end-grid a:not(.wordmark),.end-grid p{color:#d6c5dc;font-size:.935rem;padding-block:7px;line-height:1.5}
