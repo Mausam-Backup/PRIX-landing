@@ -65,7 +65,7 @@
   #workflow.scroll-review .sequence{grid-template-columns:36% 61%}
 }
 
-.faq-cut{top:auto;background:var(--paper)}
+.faq-cut{top:auto;background:var(--night)}
 .faq-cut svg{transform:scaleX(-1)}
 .contact-cut{background-color:#f5effa}
 [data-theme=dark] .contact-cut{background-color:#1b1722}
