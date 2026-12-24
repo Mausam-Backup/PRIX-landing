@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      // Start each new visit at frame zero, before anchor or scroll restoration.
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      try {
+        if(location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      } catch {}
+      window.scrollTo(0,0);
+      document.documentElement.classList.add("booting");
+      // Keep the intro covered through slow downloads. If motion failed to
+      // initialize, release the static page once the deferred scripts settle.
+      window.addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("booting"), {once:true});
+      let theme;
+      try { theme = localStorage.getItem("prix-theme") } catch {}
+      document.documentElement.dataset.theme = theme === "dark" || theme === "light" ? theme : "light";
+    })();
+  </script>
+  <title>PRIX — AI code review for GitHub</title>
+  <meta name="description" content="Trace downstream changes and check suggested fixes in your GitHub pull requests with PRIX, an open-source AI code reviewer for GitHub Actions.">
+  <meta property="og:title" content="PRIX — AI code review for GitHub">
+  <meta property="og:description" content="Follow a pull request from its first diff to a checked suggestion. Run PRIX in GitHub Actions with Groq or OpenAI.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/social.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/prix.svg">
+  <link rel="stylesheet" href="src/styles/style.css?v=13">
+  <link rel="stylesheet" href="src/styles/sections.css?v=11">
+  <link rel="stylesheet" href="src/styles/experience.css?v=9">
+  <link rel="stylesheet" href="src/styles/themes.css?v=15">
+  <link rel="stylesheet" href="src/styles/studio.css?v=29">
+  <link rel="stylesheet" href="src/styles/passages.css?v=12">
+  <link rel="stylesheet" href="src/styles/network.css?v=10">
+  <link rel="stylesheet" href="src/styles/workbench.css?v=5">
+  <link rel="stylesheet" href="src/styles/dark.css?v=3">
+  <link rel="stylesheet" href="src/styles/horizon.css?v=1">
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="src/scripts/main.js?v=10" defer></script>
+  <script src="src/scripts/experience.js?v=9" defer></script>
+  <script src="src/scripts/studio.js?v=9" defer></script>
+  <script src="src/scripts/motion.js?v=14" defer></script>
+  <script src="src/scripts/passages.js?v=11" defer></script>
+  <script src="src/scripts/network.js?v=12" defer></script>
+  <script src="src/scripts/workbench.js?v=4" defer></script>
+  <script src="src/scripts/horizon.js?v=1" defer></script>
+</head>
+<body id="top">
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <path id="prix-path" d="M9.5 3.5H16V19.7H18.2C22.2 19.7 24.8 17.5 24.8 14H31.3C31.3 21.3 25.8 26.2 18.2 26.2H16V32.5H9.5ZM28.05 3.20C30.48 3.20 32.45 5.17 32.45 7.60C32.45 10.03 30.48 12.00 28.05 12.00C25.62 12.00 23.65 10.03 23.65 7.60C23.65 5.17 25.62 3.20 28.05 3.20Z"/>
+      <g id="q-start"><path d="M6 3h9l4 4v5M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M14 3v5h5M7.5 12h4M18 15v6m-3-3h6"/></g>
+      <g id="q-secure"><path d="M12 2 4 5v6c0 5.5 3.6 8.6 8 11 4.4-2.4 8-5.5 8-11V5Z M8.5 11.7l2.4 2.5 4.7-5"/></g>
+      <g id="q-check"><path d="M3 3v5h5M21 21v-5h-5M3.5 7.4C8-1 20 2 21 11M3 13c1 9 13 12 17.5 3.6M8 12l2.8 2.8L16 9"/></g>
+      <g id="q-branch"><path d="M6 7v10m12-10v2c0 5-7 2.5-11 8"/><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/></g>
+      <g id="q-commit"><path d="M2 12h5m10 0h5"/><circle cx="12" cy="12" r="5"/></g>
+      <g id="q-key"><path d="M10.3 14.4 8 16.7H5.6V19H3v-4.2l6.6-6.5A6 6 0 1 1 13 14Z"/><circle cx="16.6" cy="7.1" r=".92"/></g>
+      <g id="q-filter"><path d="M3 5h18M6 12h12m-9 7h6"/></g>
+      <g id="q-all"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></g>
+      <path id="github-path" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/><symbol id="github" viewBox="0 0 24 24"><use href="#github-path"/></symbol>
+      <path id="openai-path" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/><symbol id="openai" viewBox="0 0 24 24"><use href="#openai-path"/></symbol>
+      <path id="typescript-path" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/><symbol id="typescript" viewBox="0 0 24 24"><use href="#typescript-path"/></symbol>
+      <path id="python-path" d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/><symbol id="python" viewBox="0 0 24 24"><use href="#python-path"/></symbol>
+      <path id="go-path" d="M1.811 10.231c-.047 0-.058-.023-.035-.059l.246-.315c.023-.035.081-.058.128-.058h4.172c.046 0 .058.035.035.07l-.199.303c-.023.036-.082.07-.117.07zM.047 11.306c-.047 0-.059-.023-.035-.058l.245-.316c.023-.035.082-.058.129-.058h5.328c.047 0 .07.035.058.07l-.093.28c-.012.047-.058.07-.105.07zm2.828 1.075c-.047 0-.059-.035-.035-.07l.163-.292c.023-.035.07-.07.117-.07h2.337c.047 0 .07.035.07.082l-.023.28c0 .047-.047.082-.082.082zm12.129-2.36c-.736.187-1.239.327-1.963.514-.176.046-.187.058-.34-.117-.174-.199-.303-.327-.548-.444-.737-.362-1.45-.257-2.115.175-.795.514-1.204 1.274-1.192 2.22.011.935.654 1.706 1.577 1.835.795.105 1.46-.175 1.987-.77.105-.13.198-.27.315-.434H10.47c-.245 0-.304-.152-.222-.35.152-.362.432-.97.596-1.274a.315.315 0 01.292-.187h4.253c-.023.316-.023.631-.07.947a4.983 4.983 0 01-.958 2.29c-.841 1.11-1.94 1.8-3.33 1.986-1.145.152-2.209-.07-3.143-.77-.865-.655-1.356-1.52-1.484-2.595-.152-1.274.222-2.419.993-3.424.83-1.086 1.928-1.776 3.272-2.02 1.098-.2 2.15-.07 3.096.571.62.41 1.063.97 1.356 1.648.07.105.023.164-.117.2m3.868 6.461c-1.064-.024-2.034-.328-2.852-1.029a3.665 3.665 0 01-1.262-2.255c-.21-1.32.152-2.489.947-3.529.853-1.122 1.881-1.706 3.272-1.95 1.192-.21 2.314-.095 3.33.595.923.63 1.496 1.484 1.648 2.605.198 1.578-.257 2.863-1.344 3.962-.771.783-1.718 1.273-2.805 1.495-.315.06-.63.07-.934.106zm2.78-4.72c-.011-.153-.011-.27-.034-.387-.21-1.157-1.274-1.81-2.384-1.554-1.087.245-1.788.935-2.045 2.033-.21.912.234 1.835 1.075 2.21.643.28 1.285.244 1.905-.07.923-.48 1.425-1.228 1.484-2.233z"/><symbol id="go" viewBox="0 0 24 24"><use href="#go-path"/></symbol>
+      <g id="pull"><circle cx="5.5" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M5.5 8v8m13 0V10a4.5 4.5 0 0 0-4.5-4.5h-2m2.5-2.7-2.7 2.7 2.7 2.7"/></g>
+      <g id="play"><path d="M7 4.8a.8.8 0 0 1 1.2-.7l11.2 7.2a.8.8 0 0 1 0 1.4L8.2 19.9a.8.8 0 0 1-1.2-.7Z" fill="currentColor" stroke="none"/></g>
+      <g id="pause"><path d="M8 6v12m8-12v12" stroke-width="3.5"/></g>
+      <g id="restart"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></g>
+      <g id="tick"><path d="m4 12 5.5 5.5L20 6"/></g>
+      <g id="flow"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="5" cy="19" r="2.5"/><path d="M7.5 5H10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7.5M12 12h4"/></g>
+      <g id="copy-icon"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></g>
+      <g id="file"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v6h5M9 13h6m-6 4h4"/></g>
+      <g id="code"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M14 4l-4 16"/></g>
+      <g id="chat"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4zM8 8h8m-8 5h5"/></g>
+      <g id="terminal"><path d="m3 5 7 7-7 7m10 0h8"/></g>
+      <g id="layers"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></g>
+      <g id="alert"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v6m0 4v.2"/></g>
+      <g id="moon"><path d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></g>
+      <g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></g>
+      <g id="find"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></g>
+      <g id="mail"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></g>
+      <g id="save"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 3v12m-5-5 5 5 5-5"/></g>
+      <g id="wand"><path d="M4 6h5m4 0h7M4 18h9m4 0h3M9 3v6M17 15v6M4 12h11m4 0h1m-5-3v6"/></g>
+      <g id="orbit"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="4" ry="8.5"/><path d="M3.5 12h17"/></g>
+      <g id="folder"><path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></g>
+      <g id="expand"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6M3 15v6h6"/></g>
+      <g id="shrink"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></g>
+      <g id="send"><path d="M20 5v10H4m6-6-6 6 6 6"/></g>
+      <g id="card"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/></g>
+      <g id="receipt"><path d="M5 3l2 1.5L9 3l3 1.5L15 3l2 1.5L19 3v18l-2-1.5-2 1.5-3-1.5L9 21l-2-1.5L5 21ZM9 9h6m-6 4h4"/></g>
+      <g id="prix-matrix-dim"><circle cx="45" cy="5" r="4.21"/><circle cx="15" cy="15" r="4.21"/><circle cx="25" cy="15" r="4.21"/><circle cx="35" cy="15" r="4.21"/><circle cx="15" cy="25" r="4.21"/><circle cx="25" cy="25" r="4.21"/><circle cx="35" cy="25" r="4.21"/><circle cx="45" cy="35" r="4.21"/><circle cx="15" cy="45" r="4.21"/><circle cx="25" cy="45" r="4.21"/><circle cx="35" cy="45" r="4.21"/><circle cx="45" cy="45" r="4.21"/><circle cx="15" cy="55" r="4.21"/><circle cx="25" cy="55" r="4.21"/><circle cx="35" cy="55" r="4.21"/><circle cx="45" cy="55" r="4.21"/><circle cx="15" cy="65" r="4.21"/><circle cx="25" cy="65" r="4.21"/><circle cx="35" cy="65" r="4.21"/><circle cx="45" cy="65" r="4.21"/><circle cx="103" cy="5" r="4.21"/><circle cx="73" cy="15" r="4.21"/><circle cx="83" cy="15" r="4.21"/><circle cx="93" cy="15" r="4.21"/><circle cx="73" cy="25" r="4.21"/><circle cx="83" cy="25" r="4.21"/><circle cx="93" cy="25" r="4.21"/><circle cx="103" cy="35" r="4.21"/><circle cx="73" cy="45" r="4.21"/><circle cx="93" cy="45" r="4.21"/><circle cx="103" cy="45" r="4.21"/><circle cx="73" cy="55" r="4.21"/><circle cx="83" cy="55" r="4.21"/><circle cx="103" cy="55" r="4.21"/><circle cx="73" cy="65" r="4.21"/><circle cx="83" cy="65" r="4.21"/><circle cx="93" cy="65" r="4.21"/><circle cx="121" cy="15" r="4.21"/><circle cx="131" cy="15" r="4.21"/><circle cx="151" cy="15" r="4.21"/><circle cx="161" cy="15" r="4.21"/><circle cx="121" cy="25" r="4.21"/><circle cx="131" cy="25" r="4.21"/><circle cx="151" cy="25" r="4.21"/><circle cx="161" cy="25" r="4.21"/><circle cx="121" cy="35" r="4.21"/><circle cx="131" cy="35" r="4.21"/><circle cx="151" cy="35" r="4.21"/><circle cx="161" cy="35" r="4.21"/><circle cx="121" cy="45" r="4.21"/><circle cx="131" cy="45" r="4.21"/><circle cx="151" cy="45" r="4.21"/><circle cx="161" cy="45" r="4.21"/><circle cx="121" cy="55" r="4.21"/><circle cx="131" cy="55" r="4.21"/><circle cx="151" cy="55" r="4.21"/><circle cx="161" cy="55" r="4.21"/><circle cx="189" cy="5" r="4.21"/><circle cx="199" cy="5" r="4.21"/><circle cx="209" cy="5" r="4.21"/><circle cx="189" cy="15" r="4.21"/><circle cx="199" cy="15" r="4.21"/><circle cx="209" cy="15" r="4.21"/><circle cx="179" cy="25" r="4.21"/><circle cx="199" cy="25" r="4.21"/><circle cx="219" cy="25" r="4.21"/><circle cx="179" cy="35" r="4.21"/><circle cx="189" cy="35" r="4.21"/><circle cx="209" cy="35" r="4.21"/><circle cx="219" cy="35" r="4.21"/><circle cx="179" cy="45" r="4.21"/><circle cx="199" cy="45" r="4.21"/><circle cx="219" cy="45" r="4.21"/><circle cx="189" cy="55" r="4.21"/><circle cx="199" cy="55" r="4.21"/><circle cx="209" cy="55" r="4.21"/><circle cx="189" cy="65" r="4.21"/><circle cx="199" cy="65" r="4.21"/><circle cx="209" cy="65" r="4.21"/></g>
+      <g id="prix-matrix-lit"><circle cx="5" cy="5" r="4.21"/><circle cx="15" cy="5" r="4.21"/><circle cx="25" cy="5" r="4.21"/><circle cx="35" cy="5" r="4.21"/><circle cx="5" cy="15" r="4.21"/><circle cx="45" cy="15" r="4.21"/><circle cx="5" cy="25" r="4.21"/><circle cx="45" cy="25" r="4.21"/><circle cx="5" cy="35" r="4.21"/><circle cx="15" cy="35" r="4.21"/><circle cx="25" cy="35" r="4.21"/><circle cx="35" cy="35" r="4.21"/><circle cx="5" cy="45" r="4.21"/><circle cx="5" cy="55" r="4.21"/><circle cx="5" cy="65" r="4.21"/><circle cx="63" cy="5" r="4.21"/><circle cx="73" cy="5" r="4.21"/><circle cx="83" cy="5" r="4.21"/><circle cx="93" cy="5" r="4.21"/><circle cx="63" cy="15" r="4.21"/><circle cx="103" cy="15" r="4.21"/><circle cx="63" cy="25" r="4.21"/><circle cx="103" cy="25" r="4.21"/><circle cx="63" cy="35" r="4.21"/><circle cx="73" cy="35" r="4.21"/><circle cx="83" cy="35" r="4.21"/><circle cx="93" cy="35" r="4.21"/><circle cx="63" cy="45" r="4.21"/><circle cx="83" cy="45" r="4.21"/><circle cx="63" cy="55" r="4.21"/><circle cx="93" cy="55" r="4.21"/><circle cx="63" cy="65" r="4.21"/><circle cx="103" cy="65" r="4.21"/><circle cx="121" cy="5" r="4.21"/><circle cx="131" cy="5" r="4.21"/><circle cx="141" cy="5" r="4.21"/><circle cx="151" cy="5" r="4.21"/><circle cx="161" cy="5" r="4.21"/><circle cx="141" cy="15" r="4.21"/><circle cx="141" cy="25" r="4.21"/><circle cx="141" cy="35" r="4.21"/><circle cx="141" cy="45" r="4.21"/><circle cx="141" cy="55" r="4.21"/><circle cx="121" cy="65" r="4.21"/><circle cx="131" cy="65" r="4.21"/><circle cx="141" cy="65" r="4.21"/><circle cx="151" cy="65" r="4.21"/><circle cx="161" cy="65" r="4.21"/><circle cx="179" cy="5" r="4.21"/><circle cx="219" cy="5" r="4.21"/><circle cx="179" cy="15" r="4.21"/><circle cx="219" cy="15" r="4.21"/><circle cx="189" cy="25" r="4.21"/><circle cx="209" cy="25" r="4.21"/><circle cx="199" cy="35" r="4.21"/><circle cx="189" cy="45" r="4.21"/><circle cx="209" cy="45" r="4.21"/><circle cx="179" cy="55" r="4.21"/><circle cx="219" cy="55" r="4.21"/><circle cx="179" cy="65" r="4.21"/><circle cx="219" cy="65" r="4.21"/></g>
+    </defs>
+  </svg>
+  <div class="launch">
+    <div class="launch-veil"></div>
+    <svg aria-hidden="true" class="boot-wires" viewBox="0 0 900 330" fill="none">
+      <defs>
+        <linearGradient id="boot-pulse" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="425" y2="0">
+          <stop offset="0%" stop-color="#c9eb22" stop-opacity="0"/>
+          <stop offset="38%" stop-color="#b8dc14" stop-opacity=".95"/>
+          <stop offset="82%" stop-color="#2d7a53" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#23503a" stop-opacity=".2"/>
+        </linearGradient>
+      </defs>
+      <g id="boot-side">
+        <g class="boot-traces" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path class="boot-trace" pathLength="1" d="M40 62H174Q183 62 190 69L257 136Q264 143 273 143H421"/>
+          <path class="boot-trace" pathLength="1" d="M94 123H198Q207 123 214 130L238 154Q245 161 254 161H410"/>
+          <path class="boot-trace" pathLength="1" d="M9 223H144Q153 223 160 216L190 186Q197 179 206 179H422"/>
+          <path class="boot-trace" pathLength="1" d="M105 270H205Q214 270 221 263L280 204Q287 197 296 197H413"/>
+        </g>
+        <g class="boot-beams" stroke-linecap="round" stroke-linejoin="round">
+          <path class="boot-beam-glow b0" pathLength="1" d="M40 62H174Q183 62 190 69L257 136Q264 143 273 143H421"/>
+          <path class="boot-beam-glow b1" pathLength="1" d="M94 123H198Q207 123 214 130L238 154Q245 161 254 161H410"/>
+          <path class="boot-beam-glow b2" pathLength="1" d="M9 223H144Q153 223 160 216L190 186Q197 179 206 179H422"/>
+          <path class="boot-beam-glow b3" pathLength="1" d="M105 270H205Q214 270 221 263L280 204Q287 197 296 197H413"/>
+          <path class="boot-beam b0" pathLength="1" d="M40 62H174Q183 62 190 69L257 136Q264 143 273 143H421"/>
+          <path class="boot-beam b1" pathLength="1" d="M94 123H198Q207 123 214 130L238 154Q245 161 254 161H410"/>
+          <path class="boot-beam b2" pathLength="1" d="M9 223H144Q153 223 160 216L190 186Q197 179 206 179H422"/>
+          <path class="boot-beam b3" pathLength="1" d="M105 270H205Q214 270 221 263L280 204Q287 197 296 197H413"/>
+        </g>
+        <g class="boot-pads">
+          <g transform="translate(40 62)"><circle class="pad-ring" r="5.5"/><circle class="pad-dot" r="2.4"/></g>
+          <g transform="translate(94 123)"><circle class="pad-ring" r="5.5"/><circle class="pad-dot" r="2.4"/></g>
+          <g transform="translate(9 223)"><circle class="pad-ring" r="5.5"/><circle class="pad-dot" r="2.4"/></g>
+          <g transform="translate(105 270)"><circle class="pad-ring" r="5.5"/><circle class="pad-dot" r="2.4"/></g>
+        </g>
+      </g>
+      <use href="#boot-side" transform="translate(900 0) scale(-1 1)"/>
+    </svg>
+    <svg class="boot-poster" aria-hidden="true" viewBox="-138 -138 276 286">
+      <path d="M-90.3 -109.7Q-79.0 -121.0 -63.0 -121.0L63.0 -121.0Q79.0 -121.0 90.3 -109.7L119.7 -80.3Q131.0 -69.0 131.0 -53.0L131.0 73.0Q131.0 89.0 119.7 100.3L90.3 129.7Q79.0 141.0 63.0 141.0L-63.0 141.0Q-79.0 141.0 -90.3 129.7L-119.7 100.3Q-131.0 89.0 -131.0 73.0L-131.0 -53.0Q-131.0 -69.0 -119.7 -80.3Z" fill="url(#px-core)"/>
+      <path d="M-90.3 -119.7Q-79.0 -131.0 -63.0 -131.0L63.0 -131.0Q79.0 -131.0 90.3 -119.7L119.7 -90.3Q131.0 -79.0 131.0 -63.0L131.0 63.0Q131.0 79.0 119.7 90.3L90.3 119.7Q79.0 131.0 63.0 131.0L-63.0 131.0Q-79.0 131.0 -90.3 119.7L-119.7 90.3Q-131.0 79.0 -131.0 63.0L-131.0 -63.0Q-131.0 -79.0 -119.7 -90.3Z" fill="url(#px-ember)" stroke="#fcffce" stroke-width="2"/>
+      <use href="#prix-path" transform="translate(-74.2 -63.6) scale(3.535 3.535)" fill="#301631"/>
+    </svg>
+    <div class="boot-box" aria-hidden="true">
+      <svg viewBox="-245 -245 490 490" fill="none">
+        <path class="extrusion" fill="url(#px-core)" stroke="#a3b620"/>
+        <path class="rim" stroke="#f9ffc7" opacity=".66"/>
+        <path class="face" fill="url(#px-ember)" stroke="#d6e557"/>
+        <path class="bevel" fill="url(#px-gloss)" stroke="#fcffce" stroke-width="2"/>
+        <g class="stamp">
+          <use href="#prix-path" fill="#301631"/>
+        </g>
+      </svg>
+    </div>
+    <div class="boot-name" aria-hidden="true">
+      <div class="boot-matrix-frame"><svg class="boot-matrix" viewBox="0 0 224 70" aria-hidden="true"><circle class="lit" cx="5" cy="5" r="4.21" style="--d:0ms"/><circle class="lit" cx="15" cy="5" r="4.21" style="--d:8ms"/><circle class="lit" cx="25" cy="5" r="4.21" style="--d:16ms"/><circle class="lit" cx="35" cy="5" r="4.21" style="--d:24ms"/><circle cx="45" cy="5" r="4.21"/><circle class="lit" cx="5" cy="15" r="4.21" style="--d:18ms"/><circle cx="15" cy="15" r="4.21"/><circle cx="25" cy="15" r="4.21"/><circle cx="35" cy="15" r="4.21"/><circle class="lit" cx="45" cy="15" r="4.21" style="--d:50ms"/><circle class="lit" cx="5" cy="25" r="4.21" style="--d:36ms"/><circle cx="15" cy="25" r="4.21"/><circle cx="25" cy="25" r="4.21"/><circle cx="35" cy="25" r="4.21"/><circle class="lit" cx="45" cy="25" r="4.21" style="--d:68ms"/><circle class="lit" cx="5" cy="35" r="4.21" style="--d:54ms"/><circle class="lit" cx="15" cy="35" r="4.21" style="--d:62ms"/><circle class="lit" cx="25" cy="35" r="4.21" style="--d:70ms"/><circle class="lit" cx="35" cy="35" r="4.21" style="--d:78ms"/><circle cx="45" cy="35" r="4.21"/><circle class="lit" cx="5" cy="45" r="4.21" style="--d:72ms"/><circle cx="15" cy="45" r="4.21"/><circle cx="25" cy="45" r="4.21"/><circle cx="35" cy="45" r="4.21"/><circle cx="45" cy="45" r="4.21"/><circle class="lit" cx="5" cy="55" r="4.21" style="--d:90ms"/><circle cx="15" cy="55" r="4.21"/><circle cx="25" cy="55" r="4.21"/><circle cx="35" cy="55" r="4.21"/><circle cx="45" cy="55" r="4.21"/><circle class="lit" cx="5" cy="65" r="4.21" style="--d:108ms"/><circle cx="15" cy="65" r="4.21"/><circle cx="25" cy="65" r="4.21"/><circle cx="35" cy="65" r="4.21"/><circle cx="45" cy="65" r="4.21"/><circle class="lit" cx="63" cy="5" r="4.21" style="--d:42ms"/><circle class="lit" cx="73" cy="5" r="4.21" style="--d:50ms"/><circle class="lit" cx="83" cy="5" r="4.21" style="--d:58ms"/><circle class="lit" cx="93" cy="5" r="4.21" style="--d:66ms"/><circle cx="103" cy="5" r="4.21"/><circle class="lit" cx="63" cy="15" r="4.21" style="--d:60ms"/><circle cx="73" cy="15" r="4.21"/><circle cx="83" cy="15" r="4.21"/><circle cx="93" cy="15" r="4.21"/><circle class="lit" cx="103" cy="15" r="4.21" style="--d:92ms"/><circle class="lit" cx="63" cy="25" r="4.21" style="--d:78ms"/><circle cx="73" cy="25" r="4.21"/><circle cx="83" cy="25" r="4.21"/><circle cx="93" cy="25" r="4.21"/><circle class="lit" cx="103" cy="25" r="4.21" style="--d:110ms"/><circle class="lit" cx="63" cy="35" r="4.21" style="--d:96ms"/><circle class="lit" cx="73" cy="35" r="4.21" style="--d:104ms"/><circle class="lit" cx="83" cy="35" r="4.21" style="--d:112ms"/><circle class="lit" cx="93" cy="35" r="4.21" style="--d:120ms"/><circle cx="103" cy="35" r="4.21"/><circle class="lit" cx="63" cy="45" r="4.21" style="--d:114ms"/><circle cx="73" cy="45" r="4.21"/><circle class="lit" cx="83" cy="45" r="4.21" style="--d:130ms"/><circle cx="93" cy="45" r="4.21"/><circle cx="103" cy="45" r="4.21"/><circle class="lit" cx="63" cy="55" r="4.21" style="--d:132ms"/><circle cx="73" cy="55" r="4.21"/><circle cx="83" cy="55" r="4.21"/><circle class="lit" cx="93" cy="55" r="4.21" style="--d:156ms"/><circle cx="103" cy="55" r="4.21"/><circle class="lit" cx="63" cy="65" r="4.21" style="--d:150ms"/><circle cx="73" cy="65" r="4.21"/><circle cx="83" cy="65" r="4.21"/><circle cx="93" cy="65" r="4.21"/><circle class="lit" cx="103" cy="65" r="4.21" style="--d:182ms"/><circle class="lit" cx="121" cy="5" r="4.21" style="--d:84ms"/><circle class="lit" cx="131" cy="5" r="4.21" style="--d:92ms"/><circle class="lit" cx="141" cy="5" r="4.21" style="--d:100ms"/><circle class="lit" cx="151" cy="5" r="4.21" style="--d:108ms"/><circle class="lit" cx="161" cy="5" r="4.21" style="--d:116ms"/><circle cx="121" cy="15" r="4.21"/><circle cx="131" cy="15" r="4.21"/><circle class="lit" cx="141" cy="15" r="4.21" style="--d:118ms"/><circle cx="151" cy="15" r="4.21"/><circle cx="161" cy="15" r="4.21"/><circle cx="121" cy="25" r="4.21"/><circle cx="131" cy="25" r="4.21"/><circle class="lit" cx="141" cy="25" r="4.21" style="--d:136ms"/><circle cx="151" cy="25" r="4.21"/><circle cx="161" cy="25" r="4.21"/><circle cx="121" cy="35" r="4.21"/><circle cx="131" cy="35" r="4.21"/><circle class="lit" cx="141" cy="35" r="4.21" style="--d:154ms"/><circle cx="151" cy="35" r="4.21"/><circle cx="161" cy="35" r="4.21"/><circle cx="121" cy="45" r="4.21"/><circle cx="131" cy="45" r="4.21"/><circle class="lit" cx="141" cy="45" r="4.21" style="--d:172ms"/><circle cx="151" cy="45" r="4.21"/><circle cx="161" cy="45" r="4.21"/><circle cx="121" cy="55" r="4.21"/><circle cx="131" cy="55" r="4.21"/><circle class="lit" cx="141" cy="55" r="4.21" style="--d:190ms"/><circle cx="151" cy="55" r="4.21"/><circle cx="161" cy="55" r="4.21"/><circle class="lit" cx="121" cy="65" r="4.21" style="--d:192ms"/><circle class="lit" cx="131" cy="65" r="4.21" style="--d:200ms"/><circle class="lit" cx="141" cy="65" r="4.21" style="--d:208ms"/><circle class="lit" cx="151" cy="65" r="4.21" style="--d:216ms"/><circle class="lit" cx="161" cy="65" r="4.21" style="--d:224ms"/><circle class="lit" cx="179" cy="5" r="4.21" style="--d:126ms"/><circle cx="189" cy="5" r="4.21"/><circle cx="199" cy="5" r="4.21"/><circle cx="209" cy="5" r="4.21"/><circle class="lit" cx="219" cy="5" r="4.21" style="--d:158ms"/><circle class="lit" cx="179" cy="15" r="4.21" style="--d:144ms"/><circle cx="189" cy="15" r="4.21"/><circle cx="199" cy="15" r="4.21"/><circle cx="209" cy="15" r="4.21"/><circle class="lit" cx="219" cy="15" r="4.21" style="--d:176ms"/><circle cx="179" cy="25" r="4.21"/><circle class="lit" cx="189" cy="25" r="4.21" style="--d:170ms"/><circle cx="199" cy="25" r="4.21"/><circle class="lit" cx="209" cy="25" r="4.21" style="--d:186ms"/><circle cx="219" cy="25" r="4.21"/><circle cx="179" cy="35" r="4.21"/><circle cx="189" cy="35" r="4.21"/><circle class="lit" cx="199" cy="35" r="4.21" style="--d:196ms"/><circle cx="209" cy="35" r="4.21"/><circle cx="219" cy="35" r="4.21"/><circle cx="179" cy="45" r="4.21"/><circle class="lit" cx="189" cy="45" r="4.21" style="--d:206ms"/><circle cx="199" cy="45" r="4.21"/><circle class="lit" cx="209" cy="45" r="4.21" style="--d:222ms"/><circle cx="219" cy="45" r="4.21"/><circle class="lit" cx="179" cy="55" r="4.21" style="--d:216ms"/><circle cx="189" cy="55" r="4.21"/><circle cx="199" cy="55" r="4.21"/><circle cx="209" cy="55" r="4.21"/><circle class="lit" cx="219" cy="55" r="4.21" style="--d:248ms"/><circle class="lit" cx="179" cy="65" r="4.21" style="--d:234ms"/><circle cx="189" cy="65" r="4.21"/><circle cx="199" cy="65" r="4.21"/><circle cx="209" cy="65" r="4.21"/><circle class="lit" cx="219" cy="65" r="4.21" style="--d:266ms"/></svg></div>
+      <span>AI code review for GitHub</span>
+    </div>
+    <button id="skip-intro" type="button">Skip intro <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m5 6 7 6-7 6m13-13v14"/></svg></button>
+    <button id="reset-intro" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg>Reset</button>
+    <button id="play-intro" type="button" aria-label="Scroll to explore">
+      <span>Scroll to explore</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+    </button>
+    <div class="boot-meter" aria-hidden="true"><i></i></div>
+  </div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a href="#top" class="wordmark" aria-label="PRIX home"><svg class="wm-mark" viewBox="0 0 42 36" aria-hidden="true"><use href="#prix-path"/></svg><svg class="wordmark-matrix" viewBox="0 0 224 70" aria-hidden="true"><use class="wm-dim" href="#prix-matrix-dim"/><use class="wm-lit" href="#prix-matrix-lit"/></svg></a>
+      <nav aria-label="Main" id="nav">
+        <span id="runner" aria-hidden="true"></span>
+        <a href="#workflow">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#explorer">Impact map</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+        <a class="phone-docs" href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="actions">
+        <a class="repo" href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener"><svg class="icon brand" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+        <button id="theme" aria-label="Switch to dark mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use class="night" href="#moon"/><use class="day" href="#sun"/></svg></button>
+        <a class="button dark small" href="#setup">Get started</a>
+        <button class="toggle" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="opening-scene"><div class="opening-frame">
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-shell"><div class="hero-inner">
+        <div class="chip-panel">
+          <div class="silkscreen" aria-hidden="true"></div>
+          <div class="board-label">
+            <span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#pull"/></svg>GitHub Actions</span>
+            <a href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a>
+          </div>
+        <div class="figure" role="group" aria-label="PRIX circuit shortcuts">
+          <!-- machine:start --><svg class="machine" viewBox="0 0 762 624" width="762" height="624" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <linearGradient id="px-white" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="60%" stop-color="#fbf9fe" stop-opacity="1"/><stop offset="96%" stop-color="#f3eef8" stop-opacity="1"/><stop offset="100%" stop-color="#ece6f4" stop-opacity="1"/></linearGradient>
+  <linearGradient id="px-metal" x2="1" y2="0"><stop offset="0%" stop-color="#d9cfe2" stop-opacity="1"/><stop offset="1%" stop-color="#fcfaff" stop-opacity="1"/><stop offset="4%" stop-color="#e9e2f0" stop-opacity="1"/><stop offset="28%" stop-color="#f1f2f4" stop-opacity="1"/><stop offset="46%" stop-color="#ded7e5" stop-opacity="1"/><stop offset="49%" stop-color="#e4e5e8" stop-opacity="1"/><stop offset="51%" stop-color="#cfc5db" stop-opacity="1"/><stop offset="54%" stop-color="#c6b7ce" stop-opacity="1"/><stop offset="91%" stop-color="#e4dbee" stop-opacity="1"/><stop offset="97%" stop-color="#d4c9e3" stop-opacity="1"/><stop offset="99%" stop-color="#ece6f4" stop-opacity="1"/><stop offset="100%" stop-color="#bbbcc0" stop-opacity="1"/></linearGradient>
+  <linearGradient id="px-glass" x2="1" y2="0"><stop offset="0%" stop-color="#9fa1a6" stop-opacity="1"/><stop offset="1%" stop-color="#fff" stop-opacity="1"/><stop offset="2%" stop-color="#d9cee2" stop-opacity="1"/><stop offset="9%" stop-color="#f8f9fa" stop-opacity="1"/><stop offset="43%" stop-color="#c4c6ca" stop-opacity="1"/><stop offset="48%" stop-color="#f3f4f5" stop-opacity="1"/><stop offset="50%" stop-color="#fff" stop-opacity="1"/><stop offset="53%" stop-color="#b4a2be" stop-opacity="1"/><stop offset="75%" stop-color="#c6c8cc" stop-opacity="1"/><stop offset="95%" stop-color="#f7f7f8" stop-opacity="1"/><stop offset="98%" stop-color="#c2c4c8" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="1"/></linearGradient>
+  <linearGradient id="px-ember" x2="0" y2="1"><stop offset="0%" stop-color="#f5ff9a" stop-opacity="1"/><stop offset="18%" stop-color="#e9fb63" stop-opacity="1"/><stop offset="56%" stop-color="#daf843" stop-opacity="1"/><stop offset="100%" stop-color="#c2ed1d" stop-opacity="1"/></linearGradient>
+  <linearGradient id="px-core" x2="1" y2="0"><stop offset="0%" stop-color="#a1c506" stop-opacity="1"/><stop offset="2%" stop-color="#ebfd69" stop-opacity="1"/><stop offset="6%" stop-color="#d8f42e" stop-opacity="1"/><stop offset="20%" stop-color="#c1e20d" stop-opacity="1"/><stop offset="41%" stop-color="#b6dc09" stop-opacity="1"/><stop offset="47%" stop-color="#a7ca07" stop-opacity="1"/><stop offset="50%" stop-color="#c9ef18" stop-opacity="1"/><stop offset="53%" stop-color="#a2c109" stop-opacity="1"/><stop offset="60%" stop-color="#8da805" stop-opacity="1"/><stop offset="94%" stop-color="#a7ce07" stop-opacity="1"/><stop offset="98%" stop-color="#d0e91d" stop-opacity="1"/><stop offset="100%" stop-color="#879e0c" stop-opacity="1"/></linearGradient>
+  <linearGradient id="px-gloss" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0.46"/><stop offset="14%" stop-color="#fff" stop-opacity="0.12"/><stop offset="64%" stop-color="#fff" stop-opacity="0"/><stop offset="97%" stop-color="#ffd49f" stop-opacity="0.13"/><stop offset="100%" stop-color="#ffe8c3" stop-opacity="0.65"/></linearGradient>
+  <linearGradient id="px-reflect" x2="0" y2="1"><stop offset="0%" stop-color="#bcd70c" stop-opacity="0"/><stop offset="30%" stop-color="#a6b622" stop-opacity="0.18"/><stop offset="50%" stop-color="#b4cd04" stop-opacity="0.75"/><stop offset="90%" stop-color="#e9ff5a" stop-opacity="0"/></linearGradient>
+  <filter id="px-ambient" x="-60%" y="-80%" width="220%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="19"/></filter><filter id="px-soft" x="-60%" y="-80%" width="220%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter><filter id="px-contact" x="-60%" y="-80%" width="220%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/></filter><filter id="px-tiny" x="-60%" y="-80%" width="220%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1"/></filter>
+  <pattern id="px-dots" width="32" height="18" patternUnits="userSpaceOnUse"><path d="M8 4.5h.01m15.99 9h.01" stroke="#ad9eb9" stroke-linecap="round" stroke-width="1.6"/></pattern>
+  <pattern id="px-grid" width="160" height="90" patternUnits="userSpaceOnUse"><path d="M0 0l160 90M0 90L160 0" stroke="#e2d8ed" fill="none" stroke-width=".9"/></pattern>
+  <radialGradient id="px-fade"><stop offset=".24" stop-color="white"/><stop offset=".61" stop-color="white" stop-opacity=".92"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="px-edge" x="-200" y="-140" width="1200" height="930" maskUnits="userSpaceOnUse"><ellipse cx="396" cy="319" rx="511" ry="390" fill="url(#px-fade)"/></mask>
+  <path id="px-brand" d="M9.5 3.5H16V19.7H18.2C22.2 19.7 24.8 17.5 24.8 14H31.3C31.3 21.3 25.8 26.2 18.2 26.2H16V32.5H9.5ZM28.05 3.20C30.48 3.20 32.45 5.17 32.45 7.60C32.45 10.03 30.48 12.00 28.05 12.00C25.62 12.00 23.65 10.03 23.65 7.60C23.65 5.17 25.62 3.20 28.05 3.20Z"/>
+</defs>
+ <g mask="url(#px-edge)">
+ <rect x="-180" y="-100" width="1180" height="900" fill="url(#px-grid)" opacity=".65"/>
+ <rect x="-180" y="-100" width="1180" height="900" fill="url(#px-dots)" opacity=".45"/>
+ <g fill="none" stroke="#cfc5d6" stroke-width="1.3">
+ <path d="M-30 198L78.54 259.11Q89 265 89 277L89 280Q89 292 99.46 297.88L274 396"/><path d="M-30 205L78.54 266.11Q89 272 89 284L89 287Q89 299 99.46 304.88L274 403"/><g transform="translate(274 396)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(-30 198)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M16 155L93.54 198.62Q104 204.5 104 216.5L104 228Q104 240 114.46 245.88L205.54 297.12Q216 303 216 315L216 323Q216 335 226.46 340.88L346 408"/><g transform="translate(346 408)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(16 155)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M60 424L180.54 356.18Q191 350.3 191 338.3L191 334Q191 322 180.56 316.09L115 279"/><g transform="translate(115 279)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(60 424)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M197 52L276.54 96.72Q287 102.6 299 102.6L336 102.6Q348 102.6 358.46 108.48L428 147.6"/><path d="M197 59L276.54 103.72Q287 109.6 299 109.6L336 109.6Q348 109.6 358.46 115.48L428 154.6"/><g transform="translate(428 147.6)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(197 52)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M163 24L163 76Q163 88 173.46 93.88L251 137.5"/><g transform="translate(251 137.5)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(163 24)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M773 221L679.46 273.62Q669 279.5 657 279.5L614 279.5Q602 279.5 591.54 285.39L475 351"/><g transform="translate(475 351)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(773 221)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M709 27L563.45 109.1Q553 115 553 127L553 148Q553 160 542.54 165.88L493 193.75"/><path d="M709 34L563.45 116.1Q553 122 553 134L553 155Q553 167 542.54 172.88L493 200.75"/><g transform="translate(493 193.75)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(709 27)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M830 275L687.46 355.12Q677 361 665 361L628 361Q616 361 605.54 366.89L503 424.6"/><g transform="translate(503 424.6)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(830 275)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M426 423L512.54 471.62Q523 477.5 535 477.5L568 477.5Q580 477.5 590.46 471.62L825 339.7"/><g transform="translate(825 339.7)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(426 423)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M859 451L803.46 419.78Q793 413.9 781 413.9L760 413.9Q748 413.9 737.54 419.78L590.46 502.52Q580 508.4 568 508.4L531 508.4Q519 508.4 508.54 502.51L410 447"/><path d="M859 458L803.46 426.78Q793 420.9 781 420.9L760 420.9Q748 420.9 737.54 426.78L590.46 509.52Q580 515.4 568 515.4L531 515.4Q519 515.4 508.54 509.51L410 454"/><g transform="translate(410 447)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(859 451)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M526 654L526 602Q526 590 536.46 584.11L626.54 533.39Q637 527.5 637 515.5L637 491"/><g transform="translate(637 491)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(526 654)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M733 588L635.46 533.18Q625 527.3 613 527.3L568 527.3Q556 527.3 545.54 521.41L440 462"/><g transform="translate(440 462)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(733 588)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M462 625L462 576Q462 564 472.46 558.12L547.54 515.88Q558 510 570 510L608 510Q620 510 630.46 504.12L773 424"/><path d="M462 632L462 583Q462 571 472.46 565.12L547.54 522.88Q558 517 570 517L608 517Q620 517 630.46 511.12L773 431"/><g transform="translate(773 424)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(462 625)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M34 588L186.54 502.18Q197 496.3 209 496.3L270 496.3Q282 496.3 292.46 490.42L383 439.5"/><g transform="translate(383 439.5)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(34 588)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M73 647L195.54 578.08Q206 572.2 218 572.2L259 572.2Q271 572.2 281.45 566.3L383 509"/><g transform="translate(383 509)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(73 647)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M-68 372L130.54 483.62Q141 489.5 153 489.5L184 489.5Q196 489.5 206.46 495.38L270 531.1"/><path d="M-68 379L130.54 490.62Q141 496.5 153 496.5L184 496.5Q196 496.5 206.46 502.38L270 538.1"/><g transform="translate(270 531.1)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(-68 372)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M812 137L726.46 185.12Q716 191 716 203L716 213Q716 225 705.54 230.88L579 302"/><g transform="translate(579 302)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(812 137)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M639 33L427.46 152.11Q417 158 405 158L342 158Q330 158 319.54 163.88L180 242.4"/><g transform="translate(180 242.4)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(639 33)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M691 320L559.45 245.89Q549 240 549 228L549 214Q549 202 538.54 196.11L452 147.4"/><path d="M691 327L559.45 252.89Q549 247 549 235L549 221Q549 209 538.54 203.11L452 154.4"/><g transform="translate(452 147.4)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(691 320)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M-5 316L68.54 357.32Q79 363.2 91 363.2L120 363.2Q132 363.2 142.46 369.09L311 464"/><g transform="translate(311 464)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(-5 316)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M102 481L25.46 437.89Q15 432 15 420L15 410Q15 398 4.54 392.12L-50 361.5"/><g transform="translate(-50 361.5)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(102 481)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><path d="M382 655L276.47 595.87Q266 590 254 590L195 590Q183 590 172.54 584.12L110 549"/><path d="M382 662L276.47 602.87Q266 597 254 597L195 597Q183 597 172.54 591.12L110 556"/><g transform="translate(110 549)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g><g transform="translate(382 655)"><ellipse rx="4" ry="2.6" fill="white" stroke="#bbbfc3" stroke-width="1.4"/><ellipse rx="1.68" ry="1.12" fill="#bbbfc3"/></g>
+ </g>
+ <path d="M201 208h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M474 72h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M84 308h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M695 315h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M244 551h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M590 569h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M327 81h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M31 376h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/><path d="M710 489h10m-5 -5v10" stroke="#9b9ea4" stroke-width="1.25"/>
+ </g>
+ <g fill="none" stroke-linecap="round">
+ <path d="M121 190L121 226Q121 238 131.46 243.89L221.54 294.61Q232 300.5 232 312.5L232 322Q232 334 242.46 339.88L357 404.3" stroke="#c0c3c7" stroke-width="1.35"/>
+ <path d="M121 182L121 218Q121 230 131.46 235.89L221.54 286.61Q232 292.5 232 304.5L232 314Q232 326 242.46 331.88L357 396.3" stroke="#a77ab0" stroke-width="2" class="lead" pathLength="1"/>
+ <path d="M121 182L121 218Q121 230 131.46 235.89L221.54 286.61Q232 292.5 232 304.5L232 314Q232 326 242.46 331.88L357 396.3" class="glimmer" stroke="#99ed61" stroke-width="9" pathLength="1" filter="url(#px-contact)" stroke-dasharray=".09 1.05" stroke-dashoffset=".18"/>
+ <path d="M121 182L121 218Q121 230 131.46 235.89L221.54 286.61Q232 292.5 232 304.5L232 314Q232 326 242.46 331.88L357 396.3" class="signal s0" stroke="#622972" stroke-width="3.5" pathLength="1" stroke-dasharray=".085 1.05" stroke-dashoffset=".18"/>
+ <g transform="translate(232 292.5)"><ellipse rx="5" ry="3.25" fill="white" stroke="#8d5796" stroke-width="1.4"/><ellipse rx="2.1" ry="1.4000000000000001" fill="#8d5796"/></g><path d="M378 398L519.54 318.38Q530 312.5 530 300.5L530 276Q530 264 540.46 258.12L617.54 214.78Q628 208.9 628 196.9L628 163" stroke="#c0c3c7" stroke-width="1.35"/>
+ <path d="M378 390L519.54 310.38Q530 304.5 530 292.5L530 268Q530 256 540.46 250.12L617.54 206.78Q628 200.9 628 188.9L628 155" stroke="#a77ab0" stroke-width="2" class="lead" pathLength="1"/>
+ <path d="M378 390L519.54 310.38Q530 304.5 530 292.5L530 268Q530 256 540.46 250.12L617.54 206.78Q628 200.9 628 188.9L628 155" class="glimmer" stroke="#99ed61" stroke-width="9" pathLength="1" filter="url(#px-contact)" stroke-dasharray=".09 1.05" stroke-dashoffset=".18"/>
+ <path d="M378 390L519.54 310.38Q530 304.5 530 292.5L530 268Q530 256 540.46 250.12L617.54 206.78Q628 200.9 628 188.9L628 155" class="signal s1" stroke="#622972" stroke-width="3.5" pathLength="1" stroke-dasharray=".085 1.05" stroke-dashoffset=".18"/>
+ <g transform="translate(530 304.5)"><ellipse rx="5" ry="3.25" fill="white" stroke="#8d5796" stroke-width="1.4"/><ellipse rx="2.1" ry="1.4000000000000001" fill="#8d5796"/></g><path d="M368 418L274.46 470.62Q264 476.5 252 476.5L219 476.5Q207 476.5 196.54 470.62L107 420.25" stroke="#c0c3c7" stroke-width="1.35"/>
+ <path d="M368 410L274.46 462.62Q264 468.5 252 468.5L219 468.5Q207 468.5 196.54 462.62L107 412.25" stroke="#a77ab0" stroke-width="2" class="lead" pathLength="1"/>
+ <path d="M368 410L274.46 462.62Q264 468.5 252 468.5L219 468.5Q207 468.5 196.54 462.62L107 412.25" class="glimmer" stroke="#99ed61" stroke-width="9" pathLength="1" filter="url(#px-contact)" stroke-dasharray=".09 1.05" stroke-dashoffset=".18"/>
+ <path d="M368 410L274.46 462.62Q264 468.5 252 468.5L219 468.5Q207 468.5 196.54 462.62L107 412.25" class="signal s2" stroke="#622972" stroke-width="3.5" pathLength="1" stroke-dasharray=".085 1.05" stroke-dashoffset=".18"/>
+ <g transform="translate(264 468.5)"><ellipse rx="5" ry="3.25" fill="white" stroke="#8d5796" stroke-width="1.4"/><ellipse rx="2.1" ry="1.4000000000000001" fill="#8d5796"/></g><path d="M378 403L503.54 473.62Q514 479.5 526 479.5L566 479.5Q578 479.5 588.46 473.62L666 430" stroke="#c0c3c7" stroke-width="1.35"/>
+ <path d="M378 395L503.54 465.62Q514 471.5 526 471.5L566 471.5Q578 471.5 588.46 465.62L666 422" stroke="#a77ab0" stroke-width="2" class="lead" pathLength="1"/>
+ <path d="M378 395L503.54 465.62Q514 471.5 526 471.5L566 471.5Q578 471.5 588.46 465.62L666 422" class="glimmer" stroke="#99ed61" stroke-width="9" pathLength="1" filter="url(#px-contact)" stroke-dasharray=".09 1.05" stroke-dashoffset=".18"/>
+ <path d="M378 395L503.54 465.62Q514 471.5 526 471.5L566 471.5Q578 471.5 588.46 465.62L666 422" class="signal s3" stroke="#622972" stroke-width="3.5" pathLength="1" stroke-dasharray=".085 1.05" stroke-dashoffset=".18"/>
+ <g transform="translate(514 471.5)"><ellipse rx="5" ry="3.25" fill="white" stroke="#8d5796" stroke-width="1.4"/><ellipse rx="2.1" ry="1.4000000000000001" fill="#8d5796"/></g>
+ </g><g transform="translate(121 167)"><g class="switch-cap cap-0">
+ <path d="M-13 -32.34q13 -7.31 26 0L57.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 32.34q-13 7.31 -26 0L-57.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(3 23)" opacity="0.18" filter="url(#px-soft)"/>
+ <path d="M-13 -31.78q13 -7.31 26 0L56.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 31.78q-13 7.31 -26 0L-56.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(0 17)" opacity="0.18" filter="url(#px-contact)"/>
+ 
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v14q0 3.94 -7 7.88L14 47.75q-14 7.88 -28 0L-60 21.88q-7 -3.94 -7 -7.88v-14q0 -3.94 7 -7.88Z" fill="url(#px-metal)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 12.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-13 -33.13q13 -7.31 26 0L58.900000000000006 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 33.13q-13 7.31 -26 0L-58.900000000000006 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ 
+ 
+ <g transform="matrix(.94 -.529 .94 .529 0 0)" fill="none" stroke="#442046" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"><use href="#github-path" transform="translate(-21 -21) scale(1.75)" fill="#301633" stroke="none"/></g>
+ <path d="M-49 33l12 6.75" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-49 33l12 6.75" stroke="#ac77c1" stroke-width="2.5" stroke-linecap="round"/>
+ </g></g><g transform="translate(628 148)"><g class="switch-cap cap-1">
+ <path d="M-13 -32.34q13 -7.31 26 0L57.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 32.34q-13 7.31 -26 0L-57.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(3 23)" opacity="0.18" filter="url(#px-soft)"/>
+ <path d="M-13 -31.78q13 -7.31 26 0L56.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 31.78q-13 7.31 -26 0L-56.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(0 17)" opacity="0.18" filter="url(#px-contact)"/>
+ 
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v14q0 3.94 -7 7.88L14 47.75q-14 7.88 -28 0L-60 21.88q-7 -3.94 -7 -7.88v-14q0 -3.94 7 -7.88Z" fill="url(#px-metal)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 12.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-13 -33.13q13 -7.31 26 0L58.900000000000006 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 33.13q-13 7.31 -26 0L-58.900000000000006 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ 
+ 
+ <g transform="matrix(.94 -.529 .94 .529 0 0)" fill="none" stroke="#442046" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"><path d="M-13 -10v20M13 -10v3q0 7-7 7H-6q-7 0-7 7"/><circle cx="-13" cy="-15" r="5"/><circle cx="13" cy="-15" r="5"/><circle cx="-13" cy="15" r="5"/></g>
+ <path d="M-49 33l12 6.75" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-49 33l12 6.75" stroke="#ac77c1" stroke-width="2.5" stroke-linecap="round"/>
+ </g></g><g transform="translate(107 404)"><g class="switch-cap cap-2">
+ <path d="M-13 -32.34q13 -7.31 26 0L57.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 32.34q-13 7.31 -26 0L-57.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(3 23)" opacity="0.18" filter="url(#px-soft)"/>
+ <path d="M-13 -31.78q13 -7.31 26 0L56.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 31.78q-13 7.31 -26 0L-56.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(0 17)" opacity="0.18" filter="url(#px-contact)"/>
+ 
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v14q0 3.94 -7 7.88L14 47.75q-14 7.88 -28 0L-60 21.88q-7 -3.94 -7 -7.88v-14q0 -3.94 7 -7.88Z" fill="url(#px-metal)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 12.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-13 -33.13q13 -7.31 26 0L58.900000000000006 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 33.13q-13 7.31 -26 0L-58.900000000000006 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ 
+ 
+ <g transform="matrix(.94 -.529 .94 .529 0 0)" fill="none" stroke="#442046" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"><path d="m-13 -10 -11 10 11 10m26 -20 11 10 -11 10m-8 -26 -10 32"/></g>
+ <path d="M-49 33l12 6.75" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-49 33l12 6.75" stroke="#ac77c1" stroke-width="2.5" stroke-linecap="round"/>
+ </g></g><g transform="translate(666 414)"><g class="switch-cap cap-3">
+ <path d="M-13 -32.34q13 -7.31 26 0L57.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 32.34q-13 7.31 -26 0L-57.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(3 23)" opacity="0.18" filter="url(#px-soft)"/>
+ <path d="M-13 -31.78q13 -7.31 26 0L56.5 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 31.78q-13 7.31 -26 0L-56.5 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="#101424" transform="translate(0 17)" opacity="0.18" filter="url(#px-contact)"/>
+ 
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v14q0 3.94 -7 7.88L14 47.75q-14 7.88 -28 0L-60 21.88q-7 -3.94 -7 -7.88v-14q0 -3.94 7 -7.88Z" fill="url(#px-metal)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 12.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-14 -33.75q14 -7.88 28 0L60 -7.88q7 3.94 7 7.88v0q0 3.94 -7 7.88L14 33.75q-14 7.88 -28 0L-60 7.88q-7 -3.94 -7 -7.88v-0q0 -3.94 7 -7.88Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-13 -33.13q13 -7.31 26 0L58.900000000000006 -7.31q6.5 3.66 6.5 7.31v0q0 3.66 -6.5 7.31L13 33.13q-13 7.31 -26 0L-58.900000000000006 7.31q-6.5 -3.66 -6.5 -7.31v-0q0 -3.66 6.5 -7.31Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ 
+ 
+ <g transform="matrix(1.33 0 0 .75 0 0)" fill="none" stroke="#6a3877" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"><path d="m-13 0 9 9 17 -18"/><circle r="21"/></g>
+ <path d="M-49 33l12 6.75" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-49 33l12 6.75" stroke="#ac77c1" stroke-width="2.5" stroke-linecap="round"/>
+ </g></g><g transform="translate(381 0)">
+ <g stroke="#979ba0" stroke-width="1.25" stroke-dasharray="4 5">
+ <path d="M-160 211v196M160 211v196M0 134v232"/></g>
+ <g transform="translate(0 395)">
+ <path d="M-156.8 -12.31Q-156.8 -22.05 -144.55 -28.94L-51.45 -81.31Q-39.2 -88.2 -21.88 -88.2L21.88 -88.2Q39.2 -88.2 51.45 -81.31L144.55 -28.94Q156.8 -22.05 156.8 -12.31L156.8 12.31Q156.8 22.05 144.55 28.94L51.45 81.31Q39.2 88.2 21.88 88.2L-21.88 88.2Q-39.2 88.2 -51.45 81.31L-144.55 28.94Q-156.8 22.05 -156.8 12.31Z" fill="#3a1e4f" transform="translate(9 39)" opacity="0.19" filter="url(#px-ambient)"/>
+ <path d="M-148.8 -11.68Q-148.8 -20.93 -137.18 -27.46L-48.83 -77.16Q-37.2 -83.7 -20.76 -83.7L20.76 -83.7Q37.2 -83.7 48.83 -77.16L137.18 -27.46Q148.8 -20.93 148.8 -11.68L148.8 11.68Q148.8 20.93 137.18 27.46L48.83 77.16Q37.2 83.7 20.76 83.7L-20.76 83.7Q-37.2 83.7 -48.83 77.16L-137.18 27.46Q-148.8 20.93 -148.8 11.68Z" fill="#291328" transform="translate(4 27)" opacity="0.23" filter="url(#px-soft)"/>
+ 
+ <path d="M-152 8.07Q-152 -1.38 -140.13 -8.05L-49.88 -58.82Q-38 -65.5 -21.21 -65.5L21.21 -65.5Q38 -65.5 49.88 -58.82L140.13 -8.05Q152 -1.38 152 8.07L152 31.93Q152 41.38 140.13 48.05L49.88 98.82Q38 105.5 21.21 105.5L-21.21 105.5Q-38 105.5 -49.88 98.82L-140.13 48.05Q-152 41.38 -152 31.93ZM-152 -1.93Q-152 -11.38 -140.13 -18.05L-49.88 -68.82Q-38 -75.5 -21.21 -75.5L21.21 -75.5Q38 -75.5 49.88 -68.82L140.13 -18.05Q152 -11.38 152 -1.93L152 21.93Q152 31.38 140.13 38.05L49.88 88.82Q38 95.5 21.21 95.5L-21.21 95.5Q-38 95.5 -49.88 88.82L-140.13 38.05Q-152 31.38 -152 21.93ZM-152 -11.93Q-152 -21.38 -140.13 -28.05L-49.88 -78.82Q-38 -85.5 -21.21 -85.5L21.21 -85.5Q38 -85.5 49.88 -78.82L140.13 -28.05Q152 -21.38 152 -11.93L152 11.93Q152 21.38 140.13 28.05L49.88 78.82Q38 85.5 21.21 85.5L-21.21 85.5Q-38 85.5 -49.88 78.82L-140.13 28.05Q-152 21.38 -152 11.93Z" fill="url(#px-metal)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-152 -11.93Q-152 -21.38 -140.13 -28.05L-49.88 -78.82Q-38 -85.5 -21.21 -85.5L21.21 -85.5Q38 -85.5 49.88 -78.82L140.13 -28.05Q152 -21.38 152 -11.93L152 11.93Q152 21.38 140.13 28.05L49.88 78.82Q38 85.5 21.21 85.5L-21.21 85.5Q-38 85.5 -49.88 78.82L-140.13 28.05Q-152 21.38 -152 11.93Z" fill="none" transform="translate(0 18.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-152 -11.93Q-152 -21.38 -140.13 -28.05L-49.88 -78.82Q-38 -85.5 -21.21 -85.5L21.21 -85.5Q38 -85.5 49.88 -78.82L140.13 -28.05Q152 -21.38 152 -11.93L152 11.93Q152 21.38 140.13 28.05L49.88 78.82Q38 85.5 21.21 85.5L-21.21 85.5Q-38 85.5 -49.88 78.82L-140.13 28.05Q-152 21.38 -152 11.93Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-152 -11.93Q-152 -21.38 -140.13 -28.05L-49.88 -78.82Q-38 -85.5 -21.21 -85.5L21.21 -85.5Q38 -85.5 49.88 -78.82L140.13 -28.05Q152 -21.38 152 -11.93L152 11.93Q152 21.38 140.13 28.05L49.88 78.82Q38 85.5 21.21 85.5L-21.21 85.5Q-38 85.5 -49.88 78.82L-140.13 28.05Q-152 21.38 -152 11.93Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-150.72 -11.83Q-150.72 -21.2 -138.95 -27.82L-49.46 -78.16Q-37.68 -84.78 -21.03 -84.78L21.03 -84.78Q37.68 -84.78 49.46 -78.16L138.95 -27.82Q150.72 -21.2 150.72 -11.83L150.72 11.83Q150.72 21.2 138.95 27.82L49.46 78.16Q37.68 84.78 21.03 84.78L-21.03 84.78Q-37.68 84.78 -49.46 78.16L-138.95 27.82Q-150.72 21.2 -150.72 11.83Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ 
+ 
+ <path d="M-140 -10.99Q-140 -19.69 -129.06 -25.84L-45.94 -72.6Q-35 -78.75 -19.53 -78.75L19.53 -78.75Q35 -78.75 45.94 -72.6L129.06 -25.84Q140 -19.69 140 -10.99L140 10.99Q140 19.69 129.06 25.84L45.94 72.6Q35 78.75 19.53 78.75L-19.53 78.75Q-35 78.75 -45.94 72.6L-129.06 25.84Q-140 19.69 -140 10.99Z" fill="none" stroke="#c1c2c6" stroke-width="1.1"/>
+ <path d="M-144 -11.3Q-144 -20.25 -132.75 -26.58L-47.25 -74.67Q-36 -81 -20.09 -81L20.09 -81Q36 -81 47.25 -74.67L132.75 -26.58Q144 -20.25 144 -11.3L144 11.3Q144 20.25 132.75 26.58L47.25 74.67Q36 81 20.09 81L-20.09 81Q-36 81 -47.25 74.67L-132.75 26.58Q-144 20.25 -144 11.3Z" fill="#25252d" transform="translate(0 0)" opacity="0.24" filter="url(#px-soft)"/>
+ <g transform="scale(1 1)"><path d="M20 45.25v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M22 45.25v34" stroke="#fff" opacity=".7"/><path d="M25.8 41.99v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M27.8 41.99v34" stroke="#fff" opacity=".7"/><path d="M31.6 38.73v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M33.6 38.73v34" stroke="#fff" opacity=".7"/><path d="M37.4 35.46v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M39.4 35.46v34" stroke="#fff" opacity=".7"/><path d="M43.2 32.2v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M45.2 32.2v34" stroke="#fff" opacity=".7"/><path d="M49 28.94v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M51 28.94v34" stroke="#fff" opacity=".7"/><path d="M54.8 25.68v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M56.8 25.68v34" stroke="#fff" opacity=".7"/><path d="M60.6 22.41v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M62.6 22.41v34" stroke="#fff" opacity=".7"/><path d="M66.4 19.15v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M68.4 19.15v34" stroke="#fff" opacity=".7"/><path d="M72.19999999999999 15.89v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M74.19999999999999 15.89v34" stroke="#fff" opacity=".7"/><path d="M78 12.63v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M80 12.63v34" stroke="#fff" opacity=".7"/><path d="M83.8 9.36v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M85.8 9.36v34" stroke="#fff" opacity=".7"/><path d="M89.6 6.1v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M91.6 6.1v34" stroke="#fff" opacity=".7"/><path d="M95.39999999999999 2.84v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M97.39999999999999 2.84v34" stroke="#fff" opacity=".7"/><path d="M101.2 -0.43v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M103.2 -0.43v34" stroke="#fff" opacity=".7"/></g><g transform="scale(-1 1)"><path d="M20 45.25v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M22 45.25v34" stroke="#fff" opacity=".7"/><path d="M25.8 41.99v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M27.8 41.99v34" stroke="#fff" opacity=".7"/><path d="M31.6 38.73v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M33.6 38.73v34" stroke="#fff" opacity=".7"/><path d="M37.4 35.46v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M39.4 35.46v34" stroke="#fff" opacity=".7"/><path d="M43.2 32.2v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M45.2 32.2v34" stroke="#fff" opacity=".7"/><path d="M49 28.94v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M51 28.94v34" stroke="#fff" opacity=".7"/><path d="M54.8 25.68v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M56.8 25.68v34" stroke="#fff" opacity=".7"/><path d="M60.6 22.41v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M62.6 22.41v34" stroke="#fff" opacity=".7"/><path d="M66.4 19.15v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M68.4 19.15v34" stroke="#fff" opacity=".7"/><path d="M72.19999999999999 15.89v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M74.19999999999999 15.89v34" stroke="#fff" opacity=".7"/><path d="M78 12.63v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M80 12.63v34" stroke="#fff" opacity=".7"/><path d="M83.8 9.36v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M85.8 9.36v34" stroke="#fff" opacity=".7"/><path d="M89.6 6.1v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M91.6 6.1v34" stroke="#fff" opacity=".7"/><path d="M95.39999999999999 2.84v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M97.39999999999999 2.84v34" stroke="#fff" opacity=".7"/><path d="M101.2 -0.43v34" stroke="#ac98b7" stroke-width="2.2"/><path d="M103.2 -0.43v34" stroke="#fff" opacity=".7"/></g>
+ <g transform="translate(64 78) skewY(-29.36)"><rect width="60" height="5.5" fill="#a8a9aa" rx="2.75"/><rect x=".5" y="1" width="59" height="4.5" rx="2" fill="#fff"/><rect x="1.5" y="1.2" width="42" height="3.6" rx="1.8" fill="#673757"/></g>
+ </g>
+ <g transform="translate(0 323)">
+ 
+ <path d="M-153.6 3.95Q-153.6 -5.6 -141.6 -12.35L-50.4 -63.65Q-38.4 -70.4 -21.43 -70.4L21.43 -70.4Q38.4 -70.4 50.4 -63.65L141.6 -12.35Q153.6 -5.6 153.6 3.95L153.6 28.05Q153.6 37.6 141.6 44.35L50.4 95.65Q38.4 102.4 21.43 102.4L-21.43 102.4Q-38.4 102.4 -50.4 95.65L-141.6 44.35Q-153.6 37.6 -153.6 28.05ZM-153.6 -4.05Q-153.6 -13.6 -141.6 -20.35L-50.4 -71.65Q-38.4 -78.4 -21.43 -78.4L21.43 -78.4Q38.4 -78.4 50.4 -71.65L141.6 -20.35Q153.6 -13.6 153.6 -4.05L153.6 20.05Q153.6 29.6 141.6 36.35L50.4 87.65Q38.4 94.4 21.43 94.4L-21.43 94.4Q-38.4 94.4 -50.4 87.65L-141.6 36.35Q-153.6 29.6 -153.6 20.05ZM-153.6 -12.05Q-153.6 -21.6 -141.6 -28.35L-50.4 -79.65Q-38.4 -86.4 -21.43 -86.4L21.43 -86.4Q38.4 -86.4 50.4 -79.65L141.6 -28.35Q153.6 -21.6 153.6 -12.05L153.6 12.05Q153.6 21.6 141.6 28.35L50.4 79.65Q38.4 86.4 21.43 86.4L-21.43 86.4Q-38.4 86.4 -50.4 79.65L-141.6 28.35Q-153.6 21.6 -153.6 12.05Z" fill="url(#px-glass)" stroke="#bfb4ca" stroke-width="1"/>
+ <path d="M-153.6 -12.05Q-153.6 -21.6 -141.6 -28.35L-50.4 -79.65Q-38.4 -86.4 -21.43 -86.4L21.43 -86.4Q38.4 -86.4 50.4 -79.65L141.6 -28.35Q153.6 -21.6 153.6 -12.05L153.6 12.05Q153.6 21.6 141.6 28.35L50.4 79.65Q38.4 86.4 21.43 86.4L-21.43 86.4Q-38.4 86.4 -50.4 79.65L-141.6 28.35Q-153.6 21.6 -153.6 12.05Z" fill="none" transform="translate(0 14.3)" stroke="#fff" stroke-opacity="0.72" stroke-width="1"/>
+ <path d="M-153.6 -12.05Q-153.6 -21.6 -141.6 -28.35L-50.4 -79.65Q-38.4 -86.4 -21.43 -86.4L21.43 -86.4Q38.4 -86.4 50.4 -79.65L141.6 -28.35Q153.6 -21.6 153.6 -12.05L153.6 12.05Q153.6 21.6 141.6 28.35L50.4 79.65Q38.4 86.4 21.43 86.4L-21.43 86.4Q-38.4 86.4 -50.4 79.65L-141.6 28.35Q-153.6 21.6 -153.6 12.05Z" fill="none" transform="translate(0 2.2)" stroke="#b5b7ba" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-153.6 -12.05Q-153.6 -21.6 -141.6 -28.35L-50.4 -79.65Q-38.4 -86.4 -21.43 -86.4L21.43 -86.4Q38.4 -86.4 50.4 -79.65L141.6 -28.35Q153.6 -21.6 153.6 -12.05L153.6 12.05Q153.6 21.6 141.6 28.35L50.4 79.65Q38.4 86.4 21.43 86.4L-21.43 86.4Q-38.4 86.4 -50.4 79.65L-141.6 28.35Q-153.6 21.6 -153.6 12.05Z" fill="url(#px-white)" stroke="#cfc5d6" stroke-width="1"/>
+ <path d="M-152.32 -11.95Q-152.32 -21.42 -140.42 -28.11L-49.98 -78.99Q-38.08 -85.68 -21.25 -85.68L21.25 -85.68Q38.08 -85.68 49.98 -78.99L140.42 -28.11Q152.32 -21.42 152.32 -11.95L152.32 11.95Q152.32 21.42 140.42 28.11L49.98 78.99Q38.08 85.68 21.25 85.68L-21.25 85.68Q-38.08 85.68 -49.98 78.99L-140.42 28.11Q-152.32 21.42 -152.32 11.95Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".9"/>
+ <path d="M-152.8 -11.99Q-152.8 -21.49 -140.86 -28.2L-50.14 -79.24Q-38.2 -85.95 -21.32 -85.95L21.32 -85.95Q38.2 -85.95 50.14 -79.24L140.86 -28.2Q152.8 -21.49 152.8 -11.99L152.8 11.99Q152.8 21.49 140.86 28.2L50.14 79.24Q38.2 85.95 21.32 85.95L-21.32 85.95Q-38.2 85.95 -50.14 79.24L-140.86 28.2Q-152.8 21.49 -152.8 11.99Z" fill="url(#px-gloss)" />
+ 
+ <path d="M-145.6 -11.43Q-145.6 -20.48 -134.22 -26.87L-47.78 -75.5Q-36.4 -81.9 -20.31 -81.9L20.31 -81.9Q36.4 -81.9 47.78 -75.5L134.22 -26.87Q145.6 -20.48 145.6 -11.43L145.6 11.43Q145.6 20.48 134.22 26.87L47.78 75.5Q36.4 81.9 20.31 81.9L-20.31 81.9Q-36.4 81.9 -47.78 75.5L-134.22 26.87Q-145.6 20.48 -145.6 11.43Z" fill="none" stroke="#d5d6d7" stroke-width="1.5"/>
+ <path d="M-136 -10.67Q-136 -19.13 -125.38 -25.1L-44.63 -70.52Q-34 -76.5 -18.97 -76.5L18.97 -76.5Q34 -76.5 44.63 -70.52L125.38 -25.1Q136 -19.13 136 -10.67L136 10.67Q136 19.13 125.38 25.1L44.63 70.52Q34 76.5 18.97 76.5L-18.97 76.5Q-34 76.5 -44.63 70.52L-125.38 25.1Q-136 19.13 -136 10.67Z" fill="url(#px-reflect)" />
+ <path d="M-128.8 -10.11Q-128.8 -18.11 -118.74 -23.77L-42.26 -66.79Q-32.2 -72.45 -17.97 -72.45L17.97 -72.45Q32.2 -72.45 42.26 -66.79L118.74 -23.77Q128.8 -18.11 128.8 -10.11L128.8 10.11Q128.8 18.11 118.74 23.77L42.26 66.79Q32.2 72.45 17.97 72.45L-17.97 72.45Q-32.2 72.45 -42.26 66.79L-118.74 23.77Q-128.8 18.11 -128.8 10.11Z" fill="#b4c42f" transform="translate(0 1)" opacity="0.36" filter="url(#px-soft)"/>
+ <path d="M-112.8 -8.85Q-112.8 -15.86 -103.99 -20.82L-37.01 -58.49Q-28.2 -63.45 -15.74 -63.45L15.74 -63.45Q28.2 -63.45 37.01 -58.49L103.99 -20.82Q112.8 -15.86 112.8 -8.85L112.8 8.85Q112.8 15.86 103.99 20.82L37.01 58.49Q28.2 63.45 15.74 63.45L-15.74 63.45Q-28.2 63.45 -37.01 58.49L-103.99 20.82Q-112.8 15.86 -112.8 8.85Z" fill="#555c1d" transform="translate(0 6)" opacity="0.14" filter="url(#px-ambient)"/>
+ <g transform="scale(1 1)"><path d="M20 42.88v34" stroke="#d0e451" stroke-width="2.2"/><path d="M22 42.88v34" stroke="#fff" opacity=".7"/><path d="M26 39.5v34" stroke="#d0e451" stroke-width="2.2"/><path d="M28 39.5v34" stroke="#fff" opacity=".7"/><path d="M32 36.13v34" stroke="#d0e451" stroke-width="2.2"/><path d="M34 36.13v34" stroke="#fff" opacity=".7"/><path d="M38 32.75v34" stroke="#d0e451" stroke-width="2.2"/><path d="M40 32.75v34" stroke="#fff" opacity=".7"/><path d="M44 29.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M46 29.38v34" stroke="#fff" opacity=".7"/><path d="M50 26v34" stroke="#d0e451" stroke-width="2.2"/><path d="M52 26v34" stroke="#fff" opacity=".7"/><path d="M56 22.63v34" stroke="#d0e451" stroke-width="2.2"/><path d="M58 22.63v34" stroke="#fff" opacity=".7"/><path d="M62 19.25v34" stroke="#d0e451" stroke-width="2.2"/><path d="M64 19.25v34" stroke="#fff" opacity=".7"/><path d="M68 15.88v34" stroke="#d0e451" stroke-width="2.2"/><path d="M70 15.88v34" stroke="#fff" opacity=".7"/><path d="M74 12.5v34" stroke="#d0e451" stroke-width="2.2"/><path d="M76 12.5v34" stroke="#fff" opacity=".7"/><path d="M80 9.13v34" stroke="#d0e451" stroke-width="2.2"/><path d="M82 9.13v34" stroke="#fff" opacity=".7"/><path d="M86 5.75v34" stroke="#d0e451" stroke-width="2.2"/><path d="M88 5.75v34" stroke="#fff" opacity=".7"/><path d="M92 2.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M94 2.38v34" stroke="#fff" opacity=".7"/><path d="M98 -1v34" stroke="#d0e451" stroke-width="2.2"/><path d="M100 -1v34" stroke="#fff" opacity=".7"/><path d="M104 -4.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M106 -4.38v34" stroke="#fff" opacity=".7"/></g><g transform="scale(-1 1)"><path d="M20 42.88v34" stroke="#d0e451" stroke-width="2.2"/><path d="M22 42.88v34" stroke="#fff" opacity=".7"/><path d="M26 39.5v34" stroke="#d0e451" stroke-width="2.2"/><path d="M28 39.5v34" stroke="#fff" opacity=".7"/><path d="M32 36.13v34" stroke="#d0e451" stroke-width="2.2"/><path d="M34 36.13v34" stroke="#fff" opacity=".7"/><path d="M38 32.75v34" stroke="#d0e451" stroke-width="2.2"/><path d="M40 32.75v34" stroke="#fff" opacity=".7"/><path d="M44 29.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M46 29.38v34" stroke="#fff" opacity=".7"/><path d="M50 26v34" stroke="#d0e451" stroke-width="2.2"/><path d="M52 26v34" stroke="#fff" opacity=".7"/><path d="M56 22.63v34" stroke="#d0e451" stroke-width="2.2"/><path d="M58 22.63v34" stroke="#fff" opacity=".7"/><path d="M62 19.25v34" stroke="#d0e451" stroke-width="2.2"/><path d="M64 19.25v34" stroke="#fff" opacity=".7"/><path d="M68 15.88v34" stroke="#d0e451" stroke-width="2.2"/><path d="M70 15.88v34" stroke="#fff" opacity=".7"/><path d="M74 12.5v34" stroke="#d0e451" stroke-width="2.2"/><path d="M76 12.5v34" stroke="#fff" opacity=".7"/><path d="M80 9.13v34" stroke="#d0e451" stroke-width="2.2"/><path d="M82 9.13v34" stroke="#fff" opacity=".7"/><path d="M86 5.75v34" stroke="#d0e451" stroke-width="2.2"/><path d="M88 5.75v34" stroke="#fff" opacity=".7"/><path d="M92 2.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M94 2.38v34" stroke="#fff" opacity=".7"/><path d="M98 -1v34" stroke="#d0e451" stroke-width="2.2"/><path d="M100 -1v34" stroke="#fff" opacity=".7"/><path d="M104 -4.38v34" stroke="#d0e451" stroke-width="2.2"/><path d="M106 -4.38v34" stroke="#fff" opacity=".7"/></g>
+ </g>
+ <g class="dust-behind"></g>
+ <g class="cap-motion"><g class="lid"><g transform="translate(0 234)">
+ <path d="M-136 -10.67Q-136 -19.13 -125.38 -25.1L-44.63 -70.52Q-34 -76.5 -18.97 -76.5L18.97 -76.5Q34 -76.5 44.63 -70.52L125.38 -25.1Q136 -19.13 136 -10.67L136 10.67Q136 19.13 125.38 25.1L44.63 70.52Q34 76.5 18.97 76.5L-18.97 76.5Q-34 76.5 -44.63 70.52L-125.38 25.1Q-136 19.13 -136 10.67Z" fill="#aac100" transform="translate(0 38)" opacity="0.32" filter="url(#px-soft)"/>
+ 
+ <path d="M-150.4 19.2Q-150.4 9.85 -138.65 3.24L-49.35 -46.99Q-37.6 -53.6 -20.98 -53.6L20.98 -53.6Q37.6 -53.6 49.35 -46.99L138.65 3.24Q150.4 9.85 150.4 19.2L150.4 42.8Q150.4 52.15 138.65 58.76L49.35 108.99Q37.6 115.6 20.98 115.6L-20.98 115.6Q-37.6 115.6 -49.35 108.99L-138.65 58.76Q-150.4 52.15 -150.4 42.8ZM-150.4 3.7Q-150.4 -5.65 -138.65 -12.26L-49.35 -62.49Q-37.6 -69.1 -20.98 -69.1L20.98 -69.1Q37.6 -69.1 49.35 -62.49L138.65 -12.26Q150.4 -5.65 150.4 3.7L150.4 27.3Q150.4 36.65 138.65 43.26L49.35 93.49Q37.6 100.1 20.98 100.1L-20.98 100.1Q-37.6 100.1 -49.35 93.49L-138.65 43.26Q-150.4 36.65 -150.4 27.3ZM-150.4 -11.8Q-150.4 -21.15 -138.65 -27.76L-49.35 -77.99Q-37.6 -84.6 -20.98 -84.6L20.98 -84.6Q37.6 -84.6 49.35 -77.99L138.65 -27.76Q150.4 -21.15 150.4 -11.8L150.4 11.8Q150.4 21.15 138.65 27.76L49.35 77.99Q37.6 84.6 20.98 84.6L-20.98 84.6Q-37.6 84.6 -49.35 77.99L-138.65 27.76Q-150.4 21.15 -150.4 11.8Z" fill="url(#px-core)" stroke="#abc610" stroke-width="1"/>
+ <path d="M-150.4 -11.8Q-150.4 -21.15 -138.65 -27.76L-49.35 -77.99Q-37.6 -84.6 -20.98 -84.6L20.98 -84.6Q37.6 -84.6 49.35 -77.99L138.65 -27.76Q150.4 -21.15 150.4 -11.8L150.4 11.8Q150.4 21.15 138.65 27.76L49.35 77.99Q37.6 84.6 20.98 84.6L-20.98 84.6Q-37.6 84.6 -49.35 77.99L-138.65 27.76Q-150.4 21.15 -150.4 11.8Z" fill="none" transform="translate(0 29.3)" stroke="#fff" stroke-opacity="0.26" stroke-width="1"/>
+ <path d="M-150.4 -11.8Q-150.4 -21.15 -138.65 -27.76L-49.35 -77.99Q-37.6 -84.6 -20.98 -84.6L20.98 -84.6Q37.6 -84.6 49.35 -77.99L138.65 -27.76Q150.4 -21.15 150.4 -11.8L150.4 11.8Q150.4 21.15 138.65 27.76L49.35 77.99Q37.6 84.6 20.98 84.6L-20.98 84.6Q-37.6 84.6 -49.35 77.99L-138.65 27.76Q-150.4 21.15 -150.4 11.8Z" fill="none" transform="translate(0 2.2)" stroke="#f9ffc7" stroke-width=".85" stroke-opacity=".7"/>
+ <path d="M-150.4 -11.8Q-150.4 -21.15 -138.65 -27.76L-49.35 -77.99Q-37.6 -84.6 -20.98 -84.6L20.98 -84.6Q37.6 -84.6 49.35 -77.99L138.65 -27.76Q150.4 -21.15 150.4 -11.8L150.4 11.8Q150.4 21.15 138.65 27.76L49.35 77.99Q37.6 84.6 20.98 84.6L-20.98 84.6Q-37.6 84.6 -49.35 77.99L-138.65 27.76Q-150.4 21.15 -150.4 11.8Z" fill="url(#px-ember)" stroke="#bcd817" stroke-width="1"/>
+ <path d="M-149.12 -11.7Q-149.12 -20.97 -137.47 -27.52L-48.93 -77.33Q-37.28 -83.88 -20.8 -83.88L20.8 -83.88Q37.28 -83.88 48.93 -77.33L137.47 -27.52Q149.12 -20.97 149.12 -11.7L149.12 11.7Q149.12 20.97 137.47 27.52L48.93 77.33Q37.28 83.88 20.8 83.88L-20.8 83.88Q-37.28 83.88 -48.93 77.33L-137.47 27.52Q-149.12 20.97 -149.12 11.7Z" fill="none" stroke="#fdffd2" stroke-width="1.7" stroke-opacity=".9"/>
+ <path d="M-149.6 -11.74Q-149.6 -21.04 -137.91 -27.61L-49.09 -77.58Q-37.4 -84.15 -20.87 -84.15L20.87 -84.15Q37.4 -84.15 49.09 -77.58L137.91 -27.61Q149.6 -21.04 149.6 -11.74L149.6 11.74Q149.6 21.04 137.91 27.61L49.09 77.58Q37.4 84.15 20.87 84.15L-20.87 84.15Q-37.4 84.15 -49.09 77.58L-137.91 27.61Q-149.6 21.04 -149.6 11.74Z" fill="url(#px-gloss)" />
+ 
+ <path d="M-145.6 -11.43Q-145.6 -20.48 -134.22 -26.87L-47.78 -75.5Q-36.4 -81.9 -20.31 -81.9L20.31 -81.9Q36.4 -81.9 47.78 -75.5L134.22 -26.87Q145.6 -20.48 145.6 -11.43L145.6 11.43Q145.6 20.48 134.22 26.87L47.78 75.5Q36.4 81.9 20.31 81.9L-20.31 81.9Q-36.4 81.9 -47.78 75.5L-134.22 26.87Q-145.6 20.48 -145.6 11.43Z" fill="none" stroke="#f7ffa5" stroke-opacity=".7" stroke-width="1.2"/>
+ <path d="M-147.2 -11.55Q-147.2 -20.7 -135.7 -27.17L-48.3 -76.33Q-36.8 -82.8 -20.54 -82.8L20.54 -82.8Q36.8 -82.8 48.3 -76.33L135.7 -27.17Q147.2 -20.7 147.2 -11.55L147.2 11.55Q147.2 20.7 135.7 27.17L48.3 76.33Q36.8 82.8 20.54 82.8L-20.54 82.8Q-36.8 82.8 -48.3 76.33L-135.7 27.17Q-147.2 20.7 -147.2 11.55Z" fill="url(#px-gloss)" />
+ <g transform="translate(-116 48) skewY(29.36)">
+ <rect x="0" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M0 12h2" stroke="#f7ffad"/><rect x="6" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M6 12h2" stroke="#f7ffad"/><rect x="12" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M12 12h2" stroke="#f7ffad"/><rect x="18" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M18 12h2" stroke="#f7ffad"/><rect x="24" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M24 12h2" stroke="#f7ffad"/><rect x="30" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M30 12h2" stroke="#f7ffad"/><rect x="36" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M36 12h2" stroke="#f7ffad"/><rect x="42" y="1" width="2.7" height="10" fill="#6c8318" opacity=".58" rx="1.3"/><path d="M42 12h2" stroke="#f7ffad"/>
+ </g>
+ <g transform="translate(80 71) skewY(-29.36)">
+ <circle cx="0" r="2.8" fill="#506205"/><circle cx="0" cy=".7" r="2.5" fill="#fffed7"/><circle cx="10" r="2.8" fill="#506205"/><circle cx="10" cy=".7" r="2.5" fill="#fffed7"/><circle cx="20" r="2.8" fill="#506205"/><circle cx="20" cy=".7" r="2.5" fill="#fffed7"/>
+ </g>
+ <g transform="translate(0 -2)">
+ <g transform="translate(0 6)" filter="url(#px-contact)" opacity=".5"><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 5)" fill="#595d16"/></g>
+ <use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 11)" fill="#76861e"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 10)" fill="#593454"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 9)" fill="#593454"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 8)" fill="#593454"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 7)" fill="#593454"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 6)" fill="#593454"/><use href="#px-brand" transform="matrix(2.5 -1.406 2.5 1.406 -89 5)" fill="#301631"/>
+ </g>
+ </g></g></g>
+ <g class="dust-front"></g>
+ </g></svg><!-- machine:end -->
+          <a class="pad-link" data-pad="0" data-note="GitHub ↗" aria-label="Open PRIX on GitHub" href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener"></a>
+          <a class="pad-link" data-pad="1" data-note="Impact map" aria-label="Trace the change" href="#explorer"></a>
+          <a class="pad-link" data-pad="2" data-note="Open IDE" aria-label="Open workflow builder" href="#setup"></a>
+          <a class="pad-link" data-pad="3" data-note="Sample review" aria-label="See the sample review" href="#workflow"></a>
+          <button class="pad-link" type="button" data-pad="4" data-note="Try the fix" aria-label="Try the fix on the sample cart" aria-pressed="false"></button>
+        </div>
+        <button class="motion-key js-only" id="sound-key" type="button" aria-label="Mute button sounds" title="Mute button sounds" aria-pressed="true"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="speak" d="M15.7 8.4a5.2 5.2 0 0 1 0 7.2M18.4 5.6a9.1 9.1 0 0 1 0 12.8"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button class="motion-key js-only" id="replay-key" aria-label="Reset intro" title="Reset intro"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg><span>Reset</span></button>
+        <button class="motion-key js-only" id="motion-key" aria-label="Pause animations" title="Pause animations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
+          <span class="power-state"><i></i>PRIX connected</span>
+        </div>
+        <div class="plate">
+          <h1 id="headline"><span class="name-only">PRIX · </span>AI code review for GitHub</h1>
+          <svg class="draft" viewBox="-10 -10 526 142" aria-hidden="true">
+            <g class="rules"><path d="M-58 0H570M-58 42H570M-58 81H570M-58 122H570M0 -90V200M42 -90V200M147 -90V200M189 -90V200M294 -90V200M307 -90V200M349 -90V200M361 -90V200M430 -90V200M506 -90V200"/></g>
+            <g class="draft-ink" fill-rule="evenodd">
+              <path pathLength="1" d="M0 122V0H85Q136 0 136 46T85 92H42V122ZM42 33V59H78Q93 59 93 46T78 33Z"/>
+              <path pathLength="1" d="M147 122V0H231Q284 0 284 44Q284 71 258 81L294 122H241L212 87H189V122ZM189 33V56H226Q241 56 241 44T226 33Z"/>
+              <path pathLength="1" d="M307 0H349V122H307Z"/>
+              <path pathLength="1" d="M361 0H412L434 31L456 0H506L461 60L506 122H455L433 90L410 122H359L406 61Z"/>
+            </g>
+            <g class="handles" fill="#ca5523">
+              <rect x="-3" y="-3" width="6" height="6"/><rect x="39" y="89" width="6" height="6"/><rect x="-3" y="119" width="6" height="6"/><rect x="39" y="30" width="6" height="6"/><rect x="82" y="-3" width="6" height="6"/><rect x="133" y="43" width="6" height="6"/><rect x="144" y="-3" width="6" height="6"/><rect x="186" y="53" width="6" height="6"/><rect x="144" y="119" width="6" height="6"/><rect x="238" y="119" width="6" height="6"/><rect x="281" y="41" width="6" height="6"/><rect x="255" y="78" width="6" height="6"/><rect x="304" y="-3" width="6" height="6"/><rect x="346" y="119" width="6" height="6"/><rect x="358" y="-3" width="6" height="6"/><rect x="403" y="58" width="6" height="6"/><rect x="458" y="57" width="6" height="6"/><rect x="503" y="-3" width="6" height="6"/><rect x="503" y="119" width="6" height="6"/><rect x="356" y="119" width="6" height="6"/>
+            </g>
+          </svg>
+          <a class="button dark small" href="#setup"><svg class="icon brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>Add to GitHub</a>
+        </div>
+        <div class="readout" aria-label="Sample checkout">
+          <svg class="readout-traces" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+            <g class="rt-lines">
+              <path pathLength="1" d="M0 120 H44 L66 142 H98"/>
+              <path pathLength="1" d="M0 176 H64 L78 162 H98"/>
+              <path pathLength="1" d="M640 120 H596 L574 142 H542"/>
+              <path pathLength="1" d="M640 176 H576 L562 162 H542"/>
+              <path d="M128 86 H148 M128 214 H148 M492 86 H512 M492 214 H512"/>
+              <path d="M128 86 V96 M512 86 V96 M128 204 V214 M512 204 V214"/>
+              <path d="M276 238 H364 M320 232 V244"/>
+            </g>
+            <path class="rt-pulse p1" pathLength="1" d="M0 120 H44 L66 142 H98"/>
+            <path class="rt-pulse p2" pathLength="1" d="M640 176 H576 L562 162 H542"/>
+            <g class="rt-nodes">
+              <circle cx="98" cy="142" r="2.6"/><circle cx="98" cy="162" r="2.6"/>
+              <circle cx="542" cy="142" r="2.6"/><circle cx="542" cy="162" r="2.6"/>
+            </g>
+          </svg>
+          <div class="dial-head"><span>Empty cart · 0 items</span><code id="quantity-code">qty || 1</code></div>
+          <div class="matrix-wrap"><svg aria-hidden="true" id="matrix" viewBox="0 0 344 70"></svg><output id="display-total" aria-live="polite">$25.00</output></div>
+          <div class="dial-actions">
+            <button id="repair" aria-pressed="false"><span>Try the fix</span><i aria-hidden="true"></i></button>
+            <a href="#workflow" id="demo">Watch demo <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg></a>
+          </div>
+        </div>
+      </div></div>
+    </section>
+    <aside class="compat" aria-label="Integrations and supported languages">
+      <div class="wrap ribbon">
+        <span class="works">Works with</span>
+        <div class="belt" role="group" aria-label="Supported integrations and languages"><div class="belt-track">
+          <div class="partners">
+        <span class="github"><svg class="brand" aria-hidden="true"><use href="#github"/></svg>GitHub<span>Actions</span></span>
+        <span class="openai"><svg class="brand" aria-hidden="true"><use href="#openai"/></svg>OpenAI</span>
+        <span class="groq">groq</span>
+        <span class="ts"><svg class="brand" aria-hidden="true"><use href="#typescript"/></svg>TypeScript</span>
+        <span class="python"><svg class="brand" aria-hidden="true"><use href="#python"/></svg>Python</span>
+        <span class="go" role="img" aria-label="Go"><svg class="brand" aria-hidden="true"><use href="#go"/></svg></span>
+          </div>
+        </div></div>
+      </div>
+    </aside>
+    </div></div>
+    <section id="workflow" class="workflow" aria-labelledby="workflow-heading">
+      <div class="wrap stage">
+        <div class="wf-deco" aria-hidden="true">
+          <svg class="wf-trace bl" viewBox="0 0 340 160" fill="none">
+            <g class="wt-lines">
+              <path pathLength="1" d="M-8 138 H108 Q120 138 128 130 L164 94 Q172 86 184 86 H276"/>
+              <path pathLength="1" d="M-8 100 H72 Q84 100 92 92 L114 70 Q122 62 134 62 H198"/>
+            </g>
+            <path class="wt-pulse p2" pathLength="1" d="M-8 138 H108 Q120 138 128 130 L164 94 Q172 86 184 86 H276"/>
+            <g class="wt-nodes">
+              <circle cx="276" cy="86" r="4.2" class="wt-ring"/><circle cx="276" cy="86" r="1.8" class="wt-dot"/>
+              <circle cx="198" cy="62" r="3.6" class="wt-ring"/><circle cx="198" cy="62" r="1.5" class="wt-dot"/>
+            </g>
+            <path class="wt-cross" d="M52 118 h8 m-4 -4 v8 M182 122 h8 m-4 -4 v8"/>
+          </svg>
+        </div>
+        <div class="section-title">
+          <div>
+            <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#flow"/></svg>Sample review · PR #284</div>
+            <h2 id="workflow-heading">An empty cart. <em>A <span class="circled">$25<svg preserveAspectRatio="none" viewBox="0 0 110 90" aria-hidden="true"><path pathLength="1" d="M92 18C63 -3 9 10 5 45S35 88 73 78 114 18 78 11Q60 5 46 12"/></svg></span> charge.</em></h2>
+          </div>
+          <span class="review-hint" aria-hidden="true"><svg class="icon" viewBox="0 0 24 30"><rect x="4" y="1" width="16" height="27" rx="8"/><path d="M12 8v6m-3-3 3 3 3-3"/></svg>Scroll<span>through review</span><svg class="icon touch-direction" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></span>
+          <button class="player js-only" id="player">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg><span>Pause</span>
+          </button>
+        </div>
+        <div class="sequence">
+          <div class="steps" aria-label="Review steps">
+            <svg class="progress-track" aria-hidden="true">
+              <defs><clipPath id="travel-mask"><rect id="travel-fill" x="0" y="0" width="0" height="0"/></clipPath></defs>
+              <path class="guide"/><path class="visited" clip-path="url(#travel-mask)"/>
+              <circle r="4"/>
+            </svg>
+            <button class="step current" aria-controls="diff" aria-pressed="true">
+              <span class="number">01</span><span class="step-name">Spot the fallback</span>
+              <span class="detail">When the quantity is 0, the new default bills for one item.</span>
+            </button>
+            <button class="step" aria-controls="map" aria-pressed="false">
+              <span class="number">02</span><span class="step-name">Trace the charge</span>
+              <span class="detail">Checkout and the receipt use the same incorrect total.</span>
+            </button>
+            <button class="step" aria-controls="checks" aria-pressed="false">
+              <span class="number">03</span><span class="step-name">Check the fix</span>
+              <span class="detail">PRIX catches a stray bracket and checks the corrected code.</span>
+            </button>
+            <button class="step" aria-controls="decision" aria-pressed="false">
+              <span class="number">04</span><span class="step-name">Verify the total</span>
+              <span class="detail">With ?? on line 12, zero stays zero. The total drops to $0.</span>
+            </button>
+          </div>
+          <div class="workspace">
+            <div class="review-meter" aria-hidden="true"><i></i></div>
+            <div class="review">
+              <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath clipPathUnits="objectBoundingBox" id="scene-reveal"><path d="M0 0H1V1H0Z"/></clipPath></defs></svg>
+              <div class="window-top">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg><b>storefront</b><span class="slash">/</span><span>#284</span>
+                <span class="sample">Sample PR</span>
+              </div>
+              <div class="scene" id="diff">
+                <h3>An empty cart still gets billed</h3>
+                <div class="file">
+                  <div class="file-name"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#file"/></svg>src/cart.js <span>+1</span> <b>−1</b></div>
+                  <pre tabindex="0" data-lenis-prevent-horizontal><code><span><i>11</i>   <strong>export function</strong> lineTotal(price, qty) {</span>
+<span class="minus"><i>12</i> −   <strong>const</strong> units = qty</span>
+<span class="plus"><i>12</i> +   <strong>const</strong> units = qty <mark>|| 1</mark></span>
+<span><i>13</i>     <strong>return</strong> price * units</span>
+<span><i>14</i>   }</span></code></pre>
+                </div>
+                <div class="probe js-only" role="group" aria-label="Test a quantity"><span>Try a quantity</span>
+                  <button data-qty="missing" aria-pressed="false">Missing</button><button data-qty="0" aria-pressed="true">0</button><button data-qty="2" aria-pressed="false">2</button>
+                </div>
+                <div class="test-result" aria-live="polite"><code>lineTotal(25, 0)</code><span class="error">$25.00</span><span class="expect">Expected $0.00</span></div>
+              </div>
+              <div class="scene" id="map">
+                <h3>Two files use the same total</h3>
+                <div class="map-box">
+                  <div class="module source"><small>Changed export</small><code>lineTotal()</code></div>
+                  <svg class="branches" viewBox="0 0 400 78" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M200 0v14q0 13-14 13h-74q-16 0-16 16v34M200 0v14q0 13 14 13h74q16 0 16 16v34"/>
+                    <path class="drawing" pathLength="1" d="M200 0v14q0 13-14 13h-74q-16 0-16 16v34M200 0v14q0 13 14 13h74q16 0 16 16v34"/>
+                  </svg>
+                  <div class="modules">
+                    <button class="module" data-file="checkout" aria-pressed="true"><small>Imported by</small><code>checkout.js</code></button>
+                    <button class="module" data-file="receipt" aria-pressed="false"><small>Imported by</small><code>receipt.js</code></button>
+                  </div>
+                </div>
+                <div class="note"><code>checkout.js</code> uses the result to calculate the charge.</div>
+              </div>
+              <div class="scene" id="checks">
+                <h3>Checking the suggested code</h3>
+                <div class="check-event fail"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#alert"/></svg><div><b>Syntax check failed</b>
+                  <code>const units = qty ?? <mark>)</mark> 1</code>
+                  <small>Unexpected token ')'</small></div>
+                </div>
+                <div class="check-event pass"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tick"/></svg><div><b>Revised suggestion passed</b>
+                  <code>const units = qty ?? 1</code>
+                  <small>node --check · Exit code 0</small></div>
+                </div>
+              </div>
+              <div class="scene" id="decision">
+                <div class="comment"><span class="avatar"><svg viewBox="0 0 42 36" aria-hidden="true"><use href="#prix-path"/></svg></span>
+                  <b>PRIX</b> <span>src/cart.js · line 12</span></div>
+                <p><code>||</code> replaces zero with one. Use <code>??</code> to keep zero and only default missing quantities.</p>
+                <div class="file">
+                  <pre tabindex="0" data-lenis-prevent-horizontal><code><span class="minus"><i>12</i> −   const units = qty || 1</span>
+<span class="plus"><i>12</i> +   const units = qty ?? 1</span></code></pre>
+                </div>
+                <div class="outcome js-only">
+                  <button class="button small dark" id="apply">Apply to sample</button>
+                  <span id="total" aria-live="polite">Total <b>$25.00</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="demo-meta js-only"><span id="scene-name">01 / 04 · Spot the fallback</span>
+              <button id="next">Next step</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="tools-heading">
+      <div class="passage entry" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#layers"/></svg>Repository context</div>
+        <h2 id="tools-heading">What should <em>PRIX flag?</em></h2>
+        <div class="feature-grid">
+          <article>
+            <div class="feature-art architecture" role="img" aria-label="A controller calls the service, which reads the database. A direct database call bypasses the service and violates a sample architecture rule.">
+              <svg viewBox="0 0 500 220" aria-hidden="true">
+                <defs><pattern id="pinholes" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#e6c6fc" opacity=".26"/></pattern></defs>
+                <rect width="500" height="220" fill="url(#pinholes)"/>
+                <g class="conduits">
+                  <path d="M74 121V66Q74 49 91 49H409Q426 49 426 66V121" class="warn"/>
+                  <path d="M73 128H426"/>
+                  <path d="M73 128H426" class="drawline" pathLength="1"/>
+                  <path d="M73 128H426" class="flow-pulse" pathLength="1"/>
+                </g>
+                <g class="flow-arrows" aria-hidden="true">
+                  <path d="M165 123l5 5-5 5"/>
+                  <path d="M331 123l5 5-5 5"/>
+                </g>
+                <rect x="174" y="31" width="152" height="36" rx="18" fill="#492846"/>
+                <text x="250" y="55" fill="#ffbeaa">Bypasses rule</text>
+                <g class="boxes">
+                  <rect x="6" y="101" width="136" height="54" rx="10"/>
+                  <rect x="194" y="101" width="112" height="54" rx="10"/>
+                  <rect x="362" y="101" width="128" height="54" rx="10"/>
+                </g>
+                <g class="terminals"><circle cx="142" cy="128" r="4"/><circle cx="194" cy="128" r="4"/><circle cx="306" cy="128" r="4"/><circle cx="362" cy="128" r="4"/></g>
+                <text x="74" y="134">Controller</text><text x="250" y="134">Service</text><text x="426" y="134">Database</text>
+                <text x="250" y="194" fill="#d9f747">Allowed path</text>
+              </svg>
+            </div>
+            <h3>Keep <span class="tag-pill citron">data access</span> in the <span class="mark-line">service.</span></h3>
+            <p>Write this rule in <code class="code-chip tilt-r">clean-architecture.md</code>. PRIX can <span class="tag-pill peach sm">flag</span> a controller that skips the service and queries the database.</p>
+          </article>
+          <article>
+            <div class="feature-art remedy" role="img" aria-label="Optional workflow showing a second pull request branching from the feature branch to propose fixes for human review.">
+              <svg viewBox="0 0 500 220" aria-hidden="true">
+                <rect width="500" height="220" fill="url(#pinholes)"/>
+                <g class="conduits">
+                  <path d="M8 62H487"/>
+                  <path d="M92 62C148 62 126 161 188 161H407" class="drawline" pathLength="1"/>
+                  <path d="M92 62C148 62 126 161 188 161H407" class="flow-pulse slow" pathLength="1"/>
+                  <path d="M407 161Q463 161 463 62" class="merge-dash"/>
+                </g>
+                <g class="flow-arrows" aria-hidden="true">
+                  <path d="M457 93l5-6 5 6"/>
+                </g>
+                <g class="terminals"><circle cx="92" cy="62" r="8"/><circle cx="232" cy="62" r="6"/><circle cx="332" cy="62" r="6"/><circle cx="208" cy="161" r="8"/></g>
+                <circle cx="463" cy="62" r="7" fill="#351e3a" stroke="#c7b4cf" stroke-width="2"/>
+                <g transform="translate(373 161)">
+                  <rect x="-60" y="-19" width="120" height="38" rx="19" fill="#d9f747"/>
+                  <text y="6" fill="#30152f">Review</text>
+                </g>
+                <text x="93" y="36">feature/cart</text>
+                <text x="256" y="128" fill="#d9f747">Remedy PR</text>
+                <text x="254" y="199" fill="#e2cfee">Suggested fixes</text>
+              </svg>
+            </div>
+            <h3>Keep <span class="tag-pill peach">fixes</span> on a <span class="tag-pill framed">separate branch.</span></h3>
+            <p>Enable <code class="code-chip tilt-l">create_remedy_pr</code> to collect suggestions in a <span class="mark-line soft">second pull request.</span> Your team picks what to merge.</p>
+          </article>
+        </div>
+      </div>
+      <div class="passage exit" aria-hidden="true"></div>
+    </section>
+    <section id="explorer" class="impact" aria-labelledby="explore-title">
+      <div class="wrap">
+        <div class="impact-heading">
+          <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#flow"/></svg>Impact map · Sample PR #284</div>
+          <h2 id="explore-title">Follow the <em>charge.<svg viewBox="0 0 189 21" aria-hidden="true"><path d="M2 13C54 4 111 2 182 7M91 15Q142 7 175 10"/></svg></em></h2>
+          <p>See how one line in <code>cart.js</code> changes the final bill.</p>
+          <div class="satellites" role="group" aria-label="Project shortcuts">
+            <a data-note="GitHub ↗" aria-label="Open GitHub repository" href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener"><svg class="icon brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg></a>
+            <a data-note="Sample PR" aria-label="Review sample pull request" href="#workflow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg></a>
+            <a data-note="Workflow" aria-label="Configure the workflow" href="#setup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#code"/></svg></a>
+            <a data-note="Review rules" aria-label="See repository rules" href="#features"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-secure"/></svg></a>
+          </div>
+        </div>
+        <div class="routing" role="group" aria-label="Interactive charge calculation">
+          <svg class="net" aria-hidden="true"><g class="etch"></g><g class="paths"></g></svg>
+          <canvas class="stream" aria-hidden="true"></canvas>
+          <div class="node input-qty" data-port="qty" role="group" aria-label="Sample cart">
+            <span class="node-face"><svg class="tiny-cart" viewBox="0 0 42 42" aria-hidden="true">
+              <path fill="#ffd1aa" d="M6 7h6l3 5h23l-4 14H15Z"/>
+              <g fill="none" stroke="#8e4016" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h6l6 21h18M13 12h25l-4 15M20 17l1 5M28 17l-1 5"/>
+                <circle cx="18" cy="34" r="2.6"/><circle cx="32" cy="34" r="2.6"/>
+              </g></svg></span>
+            <div><span class="node-title">Cart quantity</span>
+              <div class="qty-input"><button aria-label="Decrease quantity" data-adjust="-1" disabled>−</button><output id="item-count">0</output><button aria-label="Increase quantity" data-adjust="1">+</button></div>
+            </div>
+          </div>
+          <button class="node input-file" data-port="file" data-inspect="file" aria-pressed="true">
+            <span class="node-face js-key" aria-hidden="true">JS</span>
+            <span><span class="node-title">cart.js <small>· L12</small></span><code>qty <b id="operator">||</b> 1</code></span>
+          </button>
+          <button class="logic-gate" data-port="gate" data-inspect="gate" aria-label="Inspect the fallback" aria-pressed="false">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h7l7 8h10M4 24h7l7-8m6-4 4 4-4 4"/><circle cx="5" cy="8" r="2.8"/><circle cx="5" cy="24" r="2.8"/></svg>
+          </button>
+          <button class="engine" data-port="engine" data-inspect="engine" aria-label="Inspect lineTotal" aria-pressed="false">
+            <svg class="dial" viewBox="-150 -150 300 300" aria-hidden="true">
+              <circle r="132"/><circle r="122" class="scale-ring" stroke-width="10" stroke-dasharray="1 5.388"/>
+              <circle r="108" stroke-dasharray="2 5.07"/><circle r="92"/>
+              <g class="dial-scan">
+                <circle r="132" stroke-width="2.5" stroke-dasharray="88 119.345" stroke-dashoffset="45"/>
+                <circle r="109" stroke-width="3" stroke-dasharray="32 310.43" stroke-dashoffset="-65"/>
+                <circle cx="132" cy="0" r="4"/><circle cx="-132" cy="0" r="4"/>
+              </g>
+            </svg>
+            <span class="die"><span><svg viewBox="0 0 42 36" aria-hidden="true"><use href="#prix-path"/></svg></span></span>
+          </button>
+          <span class="calc-caption" aria-hidden="true">lineTotal()</span>
+          <span class="calc-amount" data-port="rate"><b id="unit-count">1</b> × $25</span>
+          <button class="logic-gate" data-port="fork" data-inspect="fork" aria-label="Inspect the shared total" aria-pressed="false">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h7q5 0 5-5t5-5h5M11 16q5 0 5 5t5 5h5"/><circle cx="6" cy="16" r="2.7"/><circle cx="26" cy="6" r="2.7"/><circle cx="26" cy="26" r="2.7"/></svg>
+          </button>
+          <button class="node payment" data-port="pay" data-inspect="pay" aria-pressed="false">
+            <span class="node-face" aria-hidden="true"><svg viewBox="0 0 48 48">
+              <rect x="3" y="10" width="39" height="27" rx="5" fill="#293e99" transform="rotate(-14 23 24)"/>
+              <rect x="5" y="13" width="40" height="27" rx="5" fill="#5179f9" stroke="#d2eaff" stroke-width="1.2"/>
+              <path d="M6 19H44" stroke="#263763" stroke-width="4"/><path d="M11 34h11" stroke="#cbeeff" stroke-width="2"/>
+              <circle cx="35" cy="32" r="3" fill="#ffcf7b"/><circle cx="39" cy="32" r="3" fill="#ffc9ca" opacity=".8"/>
+            </svg></span>
+            <span><span class="node-title">checkout.js</span><strong class="bill">$25.00</strong></span>
+          </button>
+          <button class="node paper-slip" data-port="print" data-inspect="print" aria-pressed="false">
+            <span class="node-face" aria-hidden="true"><svg viewBox="0 0 48 48">
+              <path d="M10 5l4 3 5-3 5 3 5-3 5 3 4-3v38l-4-3-5 3-5-3-5 3-5-3-4 3Z" fill="#fff" stroke="#196748" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M16 15h16m-16 5h10m-10 5h5m6 0h5m-16 7h16" stroke="#378c68" stroke-width="2.5" stroke-linecap="round"/>
+            </svg></span>
+            <span><span class="node-title">receipt.js</span><strong class="bill">$25.00</strong></span>
+          </button>
+        </div>
+        <div class="trace-controls">
+          <div class="version-select" role="group" aria-label="Compare the sample changes">
+            <button data-mode="before" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-branch"/></svg>Original diff</button>
+            <button data-mode="after" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tick"/></svg>Suggested fix</button>
+          </div>
+          <button id="trace-play" type="button" aria-label="Pause trace" title="Pause trace"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
+        </div>
+        <div class="trace-caption"><code>qty || 1</code><p>The fallback bills for one item when the cart is empty.</p></div>
+      </div>
+    </section>
+    <section id="setup" aria-labelledby="setup-heading">
+      <div class="passage lab-cut" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="lab-title">
+          <div><div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg>GitHub Actions</div>
+          <h2 id="setup-heading">Build your <em>workflow.</em></h2>
+          <p>Watch PRIX catch the bug, then download <code>prix.yml</code> for your repository.</p></div>
+        <div class="aurora" aria-hidden="true">
+          <div class="shaft">
+            <i class="column-light"></i><i class="sparkle"></i>
+            <svg class="flare" viewBox="-460 -276 920 288" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="glow-run">
+                  <stop stop-color="#7d59f6" stop-opacity="0"/><stop offset=".28" stop-color="#ae8eff"/><stop offset=".5" stop-color="#fff"/><stop offset=".72" stop-color="#b39cff"/><stop offset="1" stop-color="#7850ff" stop-opacity="0"/>
+                </linearGradient>
+                <path id="funnel" d="M-455 2C-47 -7 -13 -15 -8 -63Q-4 -121 -3 -272H3Q4 -121 8 -63C13 -15 47 -7 455 2Z"/>
+              </defs>
+              <use class="radiance" href="#funnel" fill="#7956ff"/>
+              <use class="bloom" href="#funnel" fill="#b6a6ff"/>
+              <use class="hot" href="#funnel" fill="url(#glow-run)"/>
+              <path class="filament" d="M-392 0C-4 -3 -3 -17 0 -179C3 -17 4 -3 392 0Z" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+        </div>
+        <div class="studio wb">
+          <svg class="beam-border" aria-hidden="true"><rect x="1" y="1" width="100%" height="100%" rx="16" pathLength="1000"/></svg>
+          <div class="osbar">
+            <span class="repo-handle"><svg class="icon brand" aria-hidden="true"><use href="#github"/></svg> storefront <span class="pr-badge">PR #284</span> <span class="wb-branch-route">feature/cart → main</span> <span class="sample-pill">SAMPLE</span></span>
+            <div class="wb-diff-mode js-only" role="group" aria-label="Diff layout">
+              <button type="button" data-diff-mode="split" aria-pressed="true">Split</button>
+              <button type="button" data-diff-mode="unified" aria-pressed="false">Unified</button>
+            </div>
+            <button id="auto-run" class="js-only" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg><span>Pause demo</span></button>
+            <button class="screen-toggle js-only" id="screen-toggle" aria-label="Expand workspace" title="Expand workspace"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#expand"/></svg></button>
+          </div>
+          <div class="wb-rail js-only" role="toolbar" aria-label="Workbench views">
+            <button type="button" data-rail="commits" aria-pressed="true" title="PR #284 Commit Tree" aria-label="PR commit tree"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg><span class="wb-rail-count">10</span></button>
+            <button type="button" data-rail="files" aria-pressed="false" title="Changed Files" aria-label="Changed files"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder"/></svg></button>
+            <button type="button" data-rail="config" aria-pressed="false" title="Workflow Configuration" aria-label="Workflow configuration"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#wand"/></svg></button>
+            <button type="button" data-rail="mcp" aria-pressed="false" title="MCP &amp; Context" aria-label="MCP context sources"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit"/></svg><span class="wb-rail-count" id="wb-mcp-count">4</span></button>
+          </div>
+          <div class="wb-side">
+            <div class="wb-pane" data-pane="commits" data-lenis-prevent>
+              <div class="wb-pane-head">
+                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg>PR #284 History</h3>
+                <span class="wb-pane-meta">10 commits · 4 branches</span>
+              </div>
+              <div class="wb-pr-summary">
+                <div class="wb-pr-title">Fix cart default quantity &amp; format receipt</div>
+                <div class="wb-pr-meta">
+                  <span class="wb-branch-chip">feature/cart</span>
+                  <span class="wb-branch-chip remedy">remedy/pr-284</span>
+                  <span class="wb-pr-stats"><span class="add">+44</span> <span class="del">-6</span></span>
+                </div>
+              </div>
+              <div class="wb-branch-legend" aria-hidden="true">
+                <span><i style="background:#7fb2ff"></i>main</span>
+                <span><i style="background:#c4a6e8"></i>feature</span>
+                <span><i style="background:#d9f747"></i>remedy</span>
+                <span><i style="background:#ffad82"></i>hotfix</span>
+              </div>
+              <div class="wb-graph-wrap" id="wb-commit-list" role="group" aria-label="Commit history"></div>
+            </div>
+            <div class="wb-pane" data-pane="files" data-lenis-prevent hidden>
+              <div class="wb-pane-head">
+                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder"/></svg>PR Files</h3>
+                <span class="wb-pane-meta">6 files</span>
+              </div>
+              <div class="wb-tree" id="wb-file-tree" role="group" aria-label="Changed files"></div>
+            </div>
+            <div class="wb-pane" data-pane="config" data-lenis-prevent hidden>
+              <div class="wb-pane-head">
+                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#wand"/></svg>Configuration</h3>
+                <span class="wb-pane-meta">prix.yml</span>
+              </div>
+              <aside class="settings" aria-label="Workflow options">
+                <div class="field">Model provider</div>
+                <div class="providers js-only" role="group" aria-label="AI provider">
+                  <button data-provider="Groq" aria-pressed="true">Groq</button><button data-provider="OpenAI" aria-pressed="false">OpenAI</button>
+                </div>
+                <div class="field">Review output</div>
+                <div class="options js-only">
+                  <label><input type="checkbox" id="inline-review" checked>Inline suggestions</label>
+                  <label><input type="checkbox" id="replies" checked>Thread replies</label>
+                </div>
+                <p id="config-description" aria-live="polite">Get a summary, line comments, and follow-up replies.</p>
+                <div class="lab-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#alert"/></svg><p>Save your key in GitHub Actions secrets as <code>AI_API_KEY</code>.</p></div>
+                <a class="all-options" href="https://github.com/Rachit-Tiwari-7/PRIX/blob/main/action.yml" target="_blank" rel="noopener">All Action inputs</a>
+              </aside>
+            </div>
+            <div class="wb-pane" data-pane="mcp" data-lenis-prevent hidden>
+              <div class="wb-pane-head">
+                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit"/></svg>MCP Context</h3>
+                <span class="wb-pane-meta">sample</span>
+              </div>
+              <div class="wb-mcp-list" id="wb-mcp-list"></div>
+              <div class="wb-mcp-foot">
+                <button type="button" class="wb-mcp-open" id="wb-open-mcp-tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#code"/></svg>Inspect JSON-RPC payload</button>
+              </div>
+            </div>
+          </div>
+          <div class="config">
+            <div class="window-top">
+              <div class="tabs" role="group" aria-label="Open file">
+                <button data-tab="yaml" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#flow"/></svg>prix.yml</button>
+                <button data-tab="cart" aria-pressed="false"><span>JS</span>cart.js</button>
+                <button type="button" data-wb-tab="diff" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg>PR #284 Diff</button>
+                <button type="button" data-wb-tab="mcp" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit"/></svg>MCP</button>
+              </div>
+              <button id="type-again" title="Replay code typing" aria-label="Replay code typing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg></button>
+              <button class="download js-only" id="download" aria-label="Download prix.yml" title="Download prix.yml"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#save"/></svg></button>
+              <button class="copy js-only" aria-label="Copy YAML" id="copy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg><span aria-live="polite">Copy YAML</span></button>
+            </div>
+            <div class="editor">
+              <pre data-lenis-prevent id="workflow-code" tabindex="0" aria-label="GitHub Actions workflow"><code id="yaml">name: PRIX review
+on:
+  pull_request:
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: Rachit-Tiwari-7/PRIX@22c4daf251ed1c87567ce67278546f25bd894056
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+        with:
+          api_base_url: https://api.groq.com/openai/v1
+          light_model: llama-3.1-8b-instant
+          heavy_model: llama-3.3-70b-versatile</code></pre>
+              <pre id="sample-code" tabindex="0" data-lenis-prevent aria-label="Sample cart code" hidden><code></code></pre>
+              <div class="wb-view" id="wb-diff-view" data-lenis-prevent hidden></div>
+              <div class="wb-view" id="wb-mcp-view" data-lenis-prevent hidden></div>
+            </div>
+            <section class="console" aria-label="Sample terminal and checks">
+              <div class="terminal-bar">
+                <div class="wb-panel-tabs" role="group" aria-label="Bottom panel">
+                  <button type="button" data-panel="terminal" aria-pressed="true">Terminal</button>
+                  <button type="button" data-panel="checks" aria-pressed="false">PR Checks <span class="wb-pill-count" id="wb-checks-count">4/5</span></button>
+                  <button type="button" data-panel="log" aria-pressed="false">Review Log</button>
+                </div>
+                <button id="run" aria-label="Run test on the sample"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg>Run test</button>
+              </div>
+              <div class="terminal-body" data-lenis-prevent>
+                <div id="history" role="log" aria-live="polite"></div>
+                <form id="command" autocomplete="off"><label for="prompt">~/storefront <span>$</span></label><input id="prompt" type="text" maxlength="90" spellcheck="false" autocapitalize="off" placeholder="Type help" aria-label="Demo command"/><button aria-label="Run command"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#send"/></svg></button></form>
+              </div>
+              <div class="wb-panel-body" id="wb-checks-panel" data-lenis-prevent hidden></div>
+              <div class="wb-panel-body" id="wb-log-panel" data-lenis-prevent hidden></div>
+            </section>
+          </div>
+          <div class="statusbar">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg>feature/cart
+            <span class="sb-item hide-sm">→ main · 10 commits</span>
+            <span id="lab-status">Workflow ready</span>
+            <span class="sb-item mcp hide-sm" id="wb-sb-mcp">MCP: 4/4</span>
+            <span id="provider-label">Groq</span>
+            <span id="line-count"></span>
+          </div>
+        </div>
+        <div class="instructions">
+          <p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-key"/></svg><span>Set the <code>AI_API_KEY</code> secret and commit <code>.github/workflows/prix.yml</code> to your default branch. Open a pull request from another branch in the same repository.</span></p>
+          <p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-secure"/></svg><span>PRIX sends code and pull request details to your model provider. Check your team’s data policy before enabling it on private repositories.</span></p>
+        </div>
+      </div>
+    </section>
+    <section class="faq" id="faq" aria-labelledby="faq-heading">
+      <div class="passage faq-cut" aria-hidden="true"></div>
+      <div class="faq-deco" aria-hidden="true">
+        <svg class="faq-trace tr" viewBox="0 0 340 220" fill="none">
+          <g class="ft-lines">
+            <path pathLength="1" d="M348 28 H234 Q220 28 210 38 L166 82 Q156 92 142 92 H44"/>
+            <path pathLength="1" d="M348 76 H268 Q254 76 244 86 L218 112 Q208 122 194 122 H122"/>
+            <path pathLength="1" d="M348 128 H282 Q270 128 262 136 L246 152 Q238 160 226 160 H182"/>
+          </g>
+          <path class="ft-pulse p1" pathLength="1" d="M348 28 H234 Q220 28 210 38 L166 82 Q156 92 142 92 H44"/>
+          <path class="ft-pulse p2" pathLength="1" d="M348 128 H282 Q270 128 262 136 L246 152 Q238 160 226 160 H182"/>
+          <g class="ft-nodes">
+            <circle cx="44" cy="92" r="4.5" class="ft-ring"/><circle cx="44" cy="92" r="1.9" class="ft-dot"/>
+            <circle cx="122" cy="122" r="4" class="ft-ring"/><circle cx="122" cy="122" r="1.7" class="ft-dot"/>
+            <circle cx="182" cy="160" r="3.6" class="ft-ring"/><circle cx="182" cy="160" r="1.5" class="ft-dot"/>
+          </g>
+          <path class="ft-cross" d="M274 52 h8 m-4 -4 v8 M142 46 h8 m-4 -4 v8"/>
+        </svg>
+        <svg class="faq-trace bl" viewBox="0 0 340 220" fill="none">
+          <g class="ft-lines">
+            <path pathLength="1" d="M-8 190 H106 Q120 190 130 180 L174 136 Q184 126 198 126 H296"/>
+            <path pathLength="1" d="M-8 142 H74 Q88 142 98 132 L124 106 Q134 96 148 96 H218"/>
+            <path pathLength="1" d="M-8 90 H58 Q70 90 78 82 L94 66 Q102 58 114 58 H158"/>
+          </g>
+          <path class="ft-pulse p3" pathLength="1" d="M-8 190 H106 Q120 190 130 180 L174 136 Q184 126 198 126 H296"/>
+          <path class="ft-pulse p4" pathLength="1" d="M-8 90 H58 Q70 90 78 82 L94 66 Q102 58 114 58 H158"/>
+          <g class="ft-nodes">
+            <circle cx="296" cy="126" r="4.5" class="ft-ring"/><circle cx="296" cy="126" r="1.9" class="ft-dot"/>
+            <circle cx="218" cy="96" r="4" class="ft-ring"/><circle cx="218" cy="96" r="1.7" class="ft-dot"/>
+            <circle cx="158" cy="58" r="3.6" class="ft-ring"/><circle cx="158" cy="58" r="1.5" class="ft-dot"/>
+          </g>
+          <path class="ft-cross" d="M62 166 h8 m-4 -4 v8 M202 172 h8 m-4 -4 v8"/>
+        </svg>
+      </div>
+      <div class="wrap answers">
+        <div class="answer-heading">
+          <div>
+            <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chat"/></svg>FAQ</div>
+            <h2 id="faq-heading">Before you <em>merge.<svg viewBox="0 0 226 23" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18Q66 1 217 6Q160 7 90 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></em></h2>
+          </div>
+          <div class="lookup js-only"><label for="query"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" placeholder="Search the FAQ" aria-label="Search the FAQ" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label></div>
+        </div>
+        <div class="faq-tools js-only">
+          <div class="filters" role="group" aria-label="Question topics">
+            <button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-all"/></svg>All</button><button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#wand"/></svg>Setup</button><button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pull"/></svg>Reviews</button><button aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-secure"/></svg>Data</button>
+          </div>
+          <div class="result-count" aria-live="polite"></div>
+        </div>
+        <div class="questions">
+          <details data-topic="Setup"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-start"/></svg><span>What do I need to get started?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary><p>Use a GitHub repository with Actions enabled and an API key for Groq or OpenAI. The <a href="#setup">workflow builder</a> lets you select a provider and download the YAML.</p></details>
+          <details data-topic="Data"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-secure"/></svg><span>Where does my code go?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary><p>PRIX runs in GitHub Actions. It sends code, diffs, and pull request context to the model provider in your configuration. Check your provider's data terms and your team’s policy before enabling it.</p></details>
+          <details data-topic="Reviews"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-check"/></svg><span>Does a checked fix mean the code is correct?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>No. The Action can run lint or syntax checks on a temporary snippet when the required tools are available. That catches some mistakes, but you still need to review the logic and run your project's tests.</p>
+          </details>
+          <details data-topic="Reviews"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg><span>What happens if a suggestion fails?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>PRIX asks the model for a correction using the check output. If the correction fails too, PRIX removes the suggested code block and includes a note about the failure in its review.</p>
+          </details>
+          <details data-topic="Reviews"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#code"/></svg><span>Which languages can PRIX trace?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>PRIX looks for exported symbols in JavaScript and TypeScript, definitions in Python, and exported declarations in Go. Its impact map shows possible downstream uses. Dynamic references can be missed.</p>
+          </details>
+          <details data-topic="Reviews"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chat"/></svg><span>Can I ask about a specific line?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>Reply to a PRIX review comment or mention <code>@ai-pr-reviewer</code> in a review thread. Try asking which test would catch a quantity of zero.</p>
+          </details>
+          <details data-topic="Reviews"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-commit"/></svg><span>Does PRIX review every commit?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>On later pushes, PRIX focuses on files changed since the last review. To pause reviews for a pull request, add <code>@ai-pr-reviewer: ignore</code> to its description.</p>
+          </details>
+          <details data-topic="Setup"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-branch"/></svg><span>Will it change my branch automatically?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary>
+            <p>The starter workflow posts review comments. The optional Remedy PR needs write access to repository contents and permission to create pull requests. It opens a separate pull request for your team to review.</p>
+          </details>
+          <details data-topic="Setup"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-filter"/></svg><span>How do I skip generated files?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary><p>Set the <code>path_filters</code> input to a list of patterns. Use an exclusion such as <code>!dist/**</code> for compiled output. Keep any default exclusions you still want in your custom list.</p></details>
+          <details data-topic="Data"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#q-key"/></svg><span>Where should I store my API key?</span><svg class="cross icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="upright" d="M12 5v14"/></svg></summary><p>Under your repository’s Settings, open Secrets and variables, then Actions. Create a repository secret named <code>AI_API_KEY</code>. The YAML reads it at runtime.</p></details>
+          <div class="no-hits" hidden>Nothing matched that search. <button>Clear filters</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="passage contact-cut" aria-hidden="true"></div>
+      <div class="wrap invitation">
+        <div>
+          <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chat"/></svg>Contact the maintainer</div>
+          <h2 id="contact-heading">What did <em>we miss?</em></h2>
+          <p>Show us the line PRIX got wrong and what you expected it to catch.</p>
+          <div class="invite-actions">
+            <a class="button primary" href="https://github.com/Rachit-Tiwari-7/PRIX/issues/new" target="_blank" rel="noopener"><svg class="icon brand" aria-hidden="true"><use href="#github"/></svg>Open an issue</a>
+            <a href="#setup">Set up PRIX</a>
+          </div>
+        </div>
+        <div class="contact-book">
+          <div class="mail-flight-wrap" aria-hidden="true">
+            <svg class="mail-flight" viewBox="0 0 560 220" fill="none">
+              <defs>
+                <mask id="flight-mask">
+                  <path id="flight-reveal" d="M36 184 C118 192 174 140 218 96 C250 64 294 64 288 94 C282 124 236 120 244 88 C258 38 358 34 536 22" fill="none" stroke="white" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
+                </mask>
+              </defs>
+              <g class="sky-clouds">
+                <path class="sky-cloud c1" d="M366 78 H426 Q434 78 434 70 Q434 62 424 62 Q420 50 406 50 Q392 50 388 61 Q376 60 374 70 Q366 70 366 78 Z"/>
+                <path class="sky-cloud c2" d="M98 64 H148 Q155 64 155 57 Q155 51 146 51 Q142 41 130 41 Q118 41 114 50 Q105 50 103 57 Q98 57 98 64 Z"/>
+              </g>
+              <path id="flight-trail" d="M36 184 C118 192 174 140 218 96 C250 64 294 64 288 94 C282 124 236 120 244 88 C258 38 358 34 536 22" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 9" mask="url(#flight-mask)"/>
+              <g class="mail-origin" transform="translate(36 184)">
+                <circle class="origin-ring" r="10"/>
+                <rect x="-11" y="-7.5" width="22" height="15" rx="2.5" class="origin-env"/>
+                <path d="M-10 -6.5 L0 1.5 L10 -6.5" class="origin-flap"/>
+              </g>
+              <g class="paper-plane" opacity="0">
+                <path class="plane-shadow" d="M-30 -15 L34 0 L-30 15 L-18 0 Z" transform="translate(-3 9)"/>
+                <path class="plane-top" d="M-30 -15 L34 0 L-18 0 Z"/>
+                <path class="plane-fold" d="M-18 0 L34 0 L-30 15 Z"/>
+                <path class="plane-crease" d="M-18 0 L-22 12 L-8 4.5 Z"/>
+              </g>
+              <path class="flight-breeze b1" d="M412 138 Q442 132 470 138 T526 134"/>
+              <path class="flight-breeze b2" d="M446 154 Q470 149 496 154"/>
+            </svg>
+          </div>
+          <a href="https://github.com/Rachit-Tiwari-7" target="_blank" rel="noopener"><svg class="icon brand" aria-hidden="true"><use href="#github"/></svg>@Rachit-Tiwari-7</a>
+          <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mail"/></svg>hello@prix.example <small>Placeholder</small></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap end-grid">
+      <div>
+        <a href="#top" class="wordmark" aria-label="PRIX home"><svg class="wm-mark" viewBox="0 0 42 36" aria-hidden="true"><use href="#prix-path"/></svg><svg class="wordmark-matrix" viewBox="0 0 224 70" aria-hidden="true"><use class="wm-dim" href="#prix-matrix-dim"/><use class="wm-lit" href="#prix-matrix-lit"/></svg></a>
+        <p>Open-source code review<br>for GitHub Actions.</p>
+      </div>
+      <div><b>Explore</b><a href="#workflow">Walkthrough</a><a href="#explorer">Impact map</a><a href="#setup">Workflow builder</a></div>
+      <div><b>Resources</b><a href="https://github.com/Rachit-Tiwari-7/PRIX#readme" target="_blank" rel="noopener">Documentation</a><a href="https://github.com/Rachit-Tiwari-7/PRIX/blob/main/action.yml" target="_blank" rel="noopener">Action inputs</a><a href="#faq">FAQ</a></div>
+      <div><b>Project</b><a href="https://github.com/Rachit-Tiwari-7/PRIX" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/Rachit-Tiwari-7/PRIX/issues" target="_blank" rel="noopener">Issues</a><a href="#top">Back to top</a></div>
+    </div>
+    <div class="wrap colophon"><span>© 2026 PRIX</span><span>Built by <a href="https://github.com/Rachit-Tiwari-7" target="_blank" rel="noopener">Rachit Tiwari ↗</a></span></div>
+    <div class="horizon" aria-hidden="true">
+      <div class="sunset"></div>
+      <div class="horizon-scene">
+        <svg class="horizon-sky" viewBox="0 0 1800 505" width="1800" height="505" aria-hidden="true"></svg>
+        <img src="assets/images/waterfront.svg?v=2" loading="lazy" decoding="async" width="1800" height="505" alt="">
+        <svg class="horizon-live" viewBox="0 0 1800 505" width="1800" height="505" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
