@@ -1,8 +1,16 @@
 /* Animated Newsletter Subscribe Widget inside #contact .contact-book */
 
+/* Override .contact-book > div { display:flex; align-items:center; gap:15px } in studio.css */
+.contact-book > .nl-box,
 .nl-box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
   margin-top: 26px;
-  max-width: 430px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 0;
   position: relative;
   z-index: 2;
 }
@@ -12,10 +20,11 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
-  font: 500 0.78rem/1 var(--mono);
+  font: 500 0.78rem/1.2 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--harbor-detail, #515263);
+  white-space: nowrap;
 }
 
 .nl-label .nl-dot {
@@ -30,11 +39,12 @@
 .nl-form {
   position: relative;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   height: 54px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.92);
   border: 1.5px solid #d9cbb6;
   box-shadow: 0 8px 22px rgba(65, 42, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition:
@@ -55,14 +65,15 @@
 
 .nl-input-wrap {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   padding-left: 14px;
-  padding-right: 6px;
+  padding-right: 8px;
   transition: opacity 0.24s ease, max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s ease;
-  max-width: 320px;
+  max-width: 360px;
   overflow: hidden;
 }
 
@@ -338,8 +349,10 @@
 }
 
 .nl-hint {
-  margin: 9px 4px 0;
-  font: 400 0.76rem/1.4 var(--mono);
+  margin: 10px 4px 0;
+  display: block;
+  width: 100%;
+  font: 400 0.78rem/1.4 var(--mono);
   color: var(--harbor-detail, #6b5e54);
   min-height: 1.2em;
 }
