@@ -109,6 +109,7 @@
   <link rel="stylesheet" href="src/styles/dark.css?v=3">
   <link rel="stylesheet" href="src/styles/horizon.css?v=1">
   <link rel="stylesheet" href="src/styles/pricing.css?v=1">
+  <link rel="stylesheet" href="src/styles/newsletter.css?v=1">
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
@@ -121,6 +122,7 @@
   <script src="src/scripts/workbench.js?v=4" defer></script>
   <script src="src/scripts/horizon.js?v=1" defer></script>
   <script src="src/scripts/pricing.js?v=1" defer></script>
+  <script src="src/scripts/newsletter.js?v=1" defer></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -1141,6 +1143,17 @@ jobs:
           </div>
           <a href="https://github.com/Rachit-Tiwari-7" target="_blank" rel="noopener"><svg class="icon brand" aria-hidden="true"><use href="#github"/></svg>@Rachit-Tiwari-7</a>
           <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mail"/></svg>hello@prix.example <small>Placeholder</small></div>
+          <div class="nl-box" id="nl-box">
+            <span class="nl-label"><span class="nl-dot" aria-hidden="true"></span>Newsletter &amp; release updates</span>
+            <form class="nl-form" id="nl-form" novalidate aria-label="Subscribe to newsletter">
+              <div class="nl-input-wrap">
+                <svg class="nl-mail-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.8"/><path d="m3.5 6.5 8.5 6.2 8.5-6.2"/></svg>
+                <input class="nl-input" id="nl-email" type="email" name="email" autocomplete="email" placeholder="you@company.com" aria-label="Email address for newsletter">
+              </div>
+              <button class="nl-btn" id="nl-btn" type="submit"><span class="nl-btn-text">Subscribe</span><svg class="nl-btn-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+            </form>
+            <p class="nl-hint" id="nl-hint" aria-live="polite">Release notes only. Unsubscribe anytime.</p>
+          </div>
         </div>
       </div>
     </section>
