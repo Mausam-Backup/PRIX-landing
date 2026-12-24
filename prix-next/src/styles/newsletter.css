@@ -63,15 +63,16 @@
   box-shadow: 0 10px 26px rgba(65, 42, 24, 0.14), 0 0 0 3px rgba(133, 80, 43, 0.14);
 }
 
+.contact-book .nl-input-wrap,
 .nl-input-wrap {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex: 1 1 auto;
   min-width: 0;
-  padding-left: 14px;
-  padding-right: 8px;
+  padding-left: 12px;
+  padding-right: 6px;
   transition: opacity 0.24s ease, max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s ease;
   max-width: 360px;
   overflow: hidden;
@@ -270,8 +271,10 @@
   box-shadow: 0 12px 28px rgba(23, 58, 44, 0.22);
 }
 
+.contact-book .nl-confirmed,
 .nl-confirmed {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 11px;
   width: 100%;
@@ -446,12 +449,36 @@
 }
 
 @media (max-width: 640px) {
+  .contact-book > .nl-box,
   .nl-box {
     max-width: 100%;
   }
 
+  .contact-book .nl-form,
+  .nl-form {
+    height: 52px;
+    flex-wrap: nowrap;
+  }
+
+  .contact-book .nl-input-wrap,
+  .nl-input-wrap {
+    flex-wrap: nowrap;
+    padding-left: 11px;
+    gap: 7px;
+  }
+
+  .nl-input {
+    font-size: 0.875rem;
+  }
+
   .nl-btn {
-    padding: 0 15px;
+    height: 40px;
+    padding: 0 14px;
     font-size: 0.84rem;
+  }
+
+  .contact-book .nl-hint,
+  .nl-hint {
+    font-size: 0.74rem;
   }
 }
