@@ -210,6 +210,31 @@
     for(const el of all(".opening-scene,main>section:not(#setup),footer,.lab-title,.instructions"))el.inert=active;
     if(!active)screen.focus({preventScroll:true});
   }
+  // Robust inline scroll handoff: main-page Lenis smooth scroll glides straight over #setup
+  // without stalling. Inner panes only capture wheel scroll after the user clicks inside
+  // the workbench AND only while the hovered pane can still scroll in that direction.
+  let wbEngaged=false;
+  const SCROLLABLE_SEL=".wb-pane,.editor pre,.wb-view,.terminal-body,.wb-panel-body";
+  studio.addEventListener("pointerdown",()=>{wbEngaged=true;studio.classList.add("is-engaged")});
+  studio.addEventListener("pointerleave",()=>{wbEngaged=false;studio.classList.remove("is-engaged")});
+  studio.addEventListener("wheel",e=>{
+    if(studio.classList.contains("maximized"))return;
+    if(!wbEngaged)return;
+    const pane=e.target.closest?.(SCROLLABLE_SEL);
+    if(!pane)return;
+    const canY=pane.scrollHeight>pane.clientHeight+2;
+    if(!canY)return;
+    const atTop=pane.scrollTop<=1;
+    const atBottom=pane.scrollTop+pane.clientHeight>=pane.scrollHeight-1;
+    const goingDown=e.deltaY>0;
+    const goingUp=e.deltaY<0;
+    if((goingDown&&!atBottom)||(goingUp&&!atTop)){
+      e.stopPropagation();
+    }
+  },{passive:true});
+  document.addEventListener("pointerdown",e=>{
+    if(wbEngaged&&!studio.contains(e.target)){wbEngaged=false;studio.classList.remove("is-engaged")}
+  });
   screen.onclick=()=>zoom(!studio.classList.contains("maximized"));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&studio.classList.contains("maximized"))zoom(false)});
   const demoButton=$("#auto-run");
