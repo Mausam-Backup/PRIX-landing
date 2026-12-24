@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface TestimonialItem {
   id: string;
@@ -79,13 +79,40 @@ const ITEMS: TestimonialItem[] = [
  */
 export function TestimonialsSection() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [drawn, setDrawn] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const total = ITEMS.length;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setDrawn(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setDrawn(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const prev = () => setActiveIdx((i) => (i - 1 + total) % total);
   const next = () => setActiveIdx((i) => (i + 1) % total);
 
   return (
-    <section id="testimonials" className="testimonials" aria-labelledby="tm-heading">
+    <section
+      ref={sectionRef}
+      id="testimonials"
+      className={`testimonials${drawn ? ' is-drawn' : ''}`}
+      aria-labelledby="tm-heading"
+    >
       {/* Precision animated CAD/circuit section separator bridging #explorer -> #testimonials */}
       <div className="wrap tm-sep-wrap" aria-hidden="true">
         <svg className="tm-sep-svg" viewBox="0 0 1200 68" preserveAspectRatio="xMidYMid meet" fill="none">
@@ -140,10 +167,41 @@ export function TestimonialsSection() {
               Field notes · Preview
             </span>
             <h2 id="tm-heading" className="tm-heading">
-              What engineers <em>notice first.</em>
+              What engineers{' '}
+              <span className="tm-circle-word">
+                <em>notice</em>
+                <svg className="tm-circle-svg" viewBox="0 0 184 74" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    pathLength="1"
+                    d="M28 16 C64 4, 146 5, 169 27 C183 41, 167 62, 118 66 C66 70, 17 59, 12 37 C8 20, 36 10, 74 10"
+                  />
+                </svg>
+              </span>{' '}
+              <em>first.</em>
             </h2>
             <p className="tm-sub">
-              Illustrative review notes showing how PRIX traces changes, enforces repo rules, and checks patches.
+              Illustrative review notes showing how PRIX{' '}
+              <span className="tm-ul tm-ul-1">
+                traces changes
+                <svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M1 6.5 Q38 2 76 6 T119 4.5" />
+                </svg>
+              </span>
+              ,{' '}
+              <span className="tm-ul tm-ul-2">
+                enforces repo rules
+                <svg viewBox="0 0 150 10" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M1 5.5 Q45 9 94 4 T149 6" />
+                </svg>
+              </span>
+              , and{' '}
+              <span className="tm-ul tm-ul-3">
+                checks patches
+                <svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M1 6 Q40 2.5 82 6.5 T119 4.5" />
+                </svg>
+              </span>
+              .
             </p>
           </div>
 

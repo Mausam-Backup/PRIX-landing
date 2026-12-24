@@ -41,4 +41,16 @@
   dots.forEach((dot, i) => dot.addEventListener("click", () => render(i)));
   if (prevBtn) prevBtn.addEventListener("click", () => render(idx - 1));
   if (nextBtn) nextBtn.addEventListener("click", () => render(idx + 1));
+
+  if (typeof IntersectionObserver !== "undefined") {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        section.classList.add("is-drawn");
+        io.disconnect();
+      }
+    }, { threshold: 0.2 });
+    io.observe(section);
+  } else {
+    section.classList.add("is-drawn");
+  }
 })();

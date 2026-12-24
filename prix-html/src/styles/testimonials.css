@@ -131,7 +131,9 @@
 }
 
 .tm-heading-group {
-  max-width: 620px;
+  max-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .tm-eyebrow {
@@ -151,12 +153,13 @@
 
 .tm-heading {
   font-family: Bricolage, Geist, Arial, sans-serif;
-  font-size: clamp(2.15rem, 4vw, 3.65rem);
+  font-size: clamp(2.15rem, 3.85vw, 3.5rem);
   font-weight: 560;
-  line-height: 1.04;
+  line-height: 1.08;
   letter-spacing: -0.048em;
   color: var(--ink);
   margin: 0;
+  white-space: nowrap;
 }
 
 .tm-heading em {
@@ -167,11 +170,100 @@
   color: var(--ink);
 }
 
+/* Hand-drawn animated green loop around "notice" */
+.tm-circle-word {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.14em;
+  margin: 0 -0.06em;
+  isolation: isolate;
+}
+
+.tm-circle-word em {
+  position: relative;
+  z-index: 1;
+  color: #176644;
+  transition: color 0.35s ease;
+}
+
+.tm-circle-svg {
+  position: absolute;
+  inset: -0.08em -0.14em -0.12em -0.14em;
+  width: calc(100% + 0.28em);
+  height: calc(100% + 0.2em);
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+
+.tm-circle-svg path {
+  fill: none;
+  stroke: #228a56;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.92s 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.testimonials.is-drawn .tm-circle-svg path {
+  stroke-dashoffset: 0;
+}
+
 .tm-sub {
-  margin: 14px 0 0;
-  font: 400 clamp(0.95rem, 1.15vw, 1.08rem)/1.5 Geist, Arial, sans-serif;
+  margin: 16px 0 0;
+  font: 400 clamp(0.95rem, 1.12vw, 1.06rem)/1.6 Geist, Arial, sans-serif;
   color: var(--soft);
-  max-width: 48ch;
+  max-width: 68ch;
+}
+
+/* Animated editorial pen underlines on key phrases inside description */
+.tm-ul {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tm-ul svg {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -3px;
+  width: calc(100% + 4px);
+  height: 8px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tm-ul svg path {
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tm-ul-1 svg path {
+  stroke: #228a56;
+  transition-delay: 0.42s;
+}
+
+.tm-ul-2 svg path {
+  stroke: #763984;
+  transition-delay: 0.56s;
+}
+
+.tm-ul-3 svg path {
+  stroke: #a64a22;
+  transition-delay: 0.7s;
+}
+
+.testimonials.is-drawn .tm-ul svg path {
+  stroke-dashoffset: 0;
 }
 
 /* Arrow controls (editorial hairline circles, matches reference Image 1) */
@@ -580,6 +672,30 @@
   color: var(--accent);
 }
 
+[data-theme="dark"] .tm-circle-word em {
+  color: var(--accent);
+}
+
+[data-theme="dark"] .tm-circle-svg path {
+  stroke: var(--accent);
+}
+
+[data-theme="dark"] .tm-ul {
+  color: #f2f2f6;
+}
+
+[data-theme="dark"] .tm-ul-1 svg path {
+  stroke: var(--accent);
+}
+
+[data-theme="dark"] .tm-ul-2 svg path {
+  stroke: #7fd9ab;
+}
+
+[data-theme="dark"] .tm-ul-3 svg path {
+  stroke: #c4b5d6;
+}
+
 [data-theme="dark"] .tm-arrow {
   background: #141418;
   border-color: rgba(255, 255, 255, 0.14);
@@ -675,6 +791,12 @@
 /* ==========================================================================
    TABLET & MOBILE — Clean single spotlight card (zero horizontal squish)
    ========================================================================== */
+@media (max-width: 1120px) {
+  .tm-heading {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 980px) {
   .tm-card {
     flex: 0 0 88px;
@@ -771,8 +893,14 @@
   .tm-portrait,
   .tm-body,
   .tm-sep-pulse,
-  .tm-sep-halo {
+  .tm-sep-halo,
+  .tm-circle-svg path,
+  .tm-ul svg path {
     transition: none !important;
     animation: none !important;
+  }
+  .tm-circle-svg path,
+  .tm-ul svg path {
+    stroke-dashoffset: 0 !important;
   }
 }
