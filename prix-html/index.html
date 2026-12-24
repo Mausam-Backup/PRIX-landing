@@ -111,6 +111,7 @@
   <link rel="stylesheet" href="src/styles/pricing.css?v=1">
   <link rel="stylesheet" href="src/styles/newsletter.css?v=1">
   <link rel="stylesheet" href="src/styles/demo-modal.css?v=1">
+  <link rel="stylesheet" href="src/styles/testimonials.css?v=1">
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
@@ -125,6 +126,7 @@
   <script src="src/scripts/pricing.js?v=1" defer></script>
   <script src="src/scripts/newsletter.js?v=1" defer></script>
   <script src="src/scripts/demo-modal.js?v=1" defer></script>
+  <script src="src/scripts/testimonials.js?v=1" defer></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -762,6 +764,56 @@
           <button id="trace-play" type="button" aria-label="Pause trace" title="Pause trace"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
         </div>
         <div class="trace-caption"><code>qty || 1</code><p>The fallback bills for one item when the cart is empty.</p></div>
+      </div>
+    </section>
+    <section id="testimonials" class="testimonials" aria-labelledby="tm-heading">
+      <div class="wrap">
+        <div class="tm-top">
+          <div class="tm-heading-group">
+            <span class="tm-eyebrow"><span class="tm-slash" aria-hidden="true">//</span>Field notes · Preview</span>
+            <h2 id="tm-heading" class="tm-heading">What engineers <em>notice first.</em></h2>
+            <p class="tm-sub">Illustrative review notes showing how PRIX traces changes, enforces repo rules, and checks patches.</p>
+          </div>
+          <div class="tm-controls" role="group" aria-label="Testimonial navigation">
+            <span class="tm-counter" aria-live="polite">01 / 03</span>
+            <button type="button" class="tm-arrow" data-tm-prev aria-label="Previous note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+            <button type="button" class="tm-arrow" data-tm-next aria-label="Next note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="tm-strip" role="region" aria-label="Developer review notes">
+          <div class="tm-card is-active" role="article" tabindex="-1" aria-expanded="true">
+            <div class="tm-media"><img class="tm-portrait" src="assets/images/testimonial-1.jpg" alt="Editorial studio portrait of a backend engineer wearing thin glasses and a charcoal crewneck" loading="lazy" decoding="async"><span class="tm-rail-idx" aria-hidden="true">01</span></div>
+            <div class="tm-body">
+              <div class="tm-tags"><span class="tm-pill-accent">Impact Map</span><span class="tm-pill-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>Bengaluru · Payments</span></div>
+              <blockquote class="tm-quote">&ldquo;Seeing <code>cart.js</code> trace straight into <code>receipt.js</code> made a one-line fallback bug obvious before we even ran the checkout suite.&rdquo;</blockquote>
+              <div class="tm-footer-row"><div class="tm-author"><strong>Rohan M.</strong><span>Backend Engineer · Sample note</span></div><span class="tm-context-ref">PR #284 · cart.js</span></div>
+            </div>
+          </div>
+          <div class="tm-card" role="button" tabindex="0" aria-expanded="false" aria-label="Show note from Anika S.">
+            <div class="tm-media"><img class="tm-portrait" src="assets/images/testimonial-2.jpg" alt="Editorial studio portrait of a platform architect wearing a black turtleneck" loading="lazy" decoding="async"><span class="tm-rail-idx" aria-hidden="true">02</span></div>
+            <div class="tm-body">
+              <div class="tm-tags"><span class="tm-pill-accent">Rule Engine</span><span class="tm-pill-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>Berlin · Platform</span></div>
+              <blockquote class="tm-quote">&ldquo;Keeping <code>clean-architecture.md</code> beside the workflow meant reviewers stopped repeating the same boundary comment on every pull request.&rdquo;</blockquote>
+              <div class="tm-footer-row"><div class="tm-author"><strong>Anika S.</strong><span>Staff Platform Engineer · Sample note</span></div><span class="tm-context-ref">clean-architecture.md</span></div>
+            </div>
+          </div>
+          <div class="tm-card" role="button" tabindex="0" aria-expanded="false" aria-label="Show note from David K.">
+            <div class="tm-media"><img class="tm-portrait" src="assets/images/testimonial-3.jpg" alt="Editorial studio portrait of an open-source maintainer in a slate-olive overshirt" loading="lazy" decoding="async"><span class="tm-rail-idx" aria-hidden="true">03</span></div>
+            <div class="tm-body">
+              <div class="tm-tags"><span class="tm-pill-accent">Syntax Check</span><span class="tm-pill-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>Remote · Open Source</span></div>
+              <blockquote class="tm-quote">&ldquo;Running <code>node --check</code> on suggested patches caught a stray bracket before I hit commit — quietly useful, never noisy.&rdquo;</blockquote>
+              <div class="tm-footer-row"><div class="tm-author"><strong>David K.</strong><span>OSS Maintainer · Sample note</span></div><span class="tm-context-ref">PRIX · suggestion check</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tm-note-bar">
+          <p class="tm-note">Sample layout preview — illustrative quotes reflecting real PRIX workflow steps.</p>
+          <div class="tm-dots" role="tablist" aria-label="Choose note">
+            <button type="button" role="tab" aria-selected="true" aria-label="Note 01" class="tm-dot is-active"></button>
+            <button type="button" role="tab" aria-selected="false" aria-label="Note 02" class="tm-dot"></button>
+            <button type="button" role="tab" aria-selected="false" aria-label="Note 03" class="tm-dot"></button>
+          </div>
+        </div>
       </div>
     </section>
     <section id="setup" aria-labelledby="setup-heading">

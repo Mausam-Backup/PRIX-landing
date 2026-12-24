@@ -20,6 +20,10 @@ const ImpactSection = dynamic(
   () => import('@/components/sections/ImpactSection').then((m) => m.ImpactSection),
   { ssr: true },
 );
+const TestimonialsSection = dynamic(
+  () => import('@/components/sections/TestimonialsSection').then((m) => m.TestimonialsSection),
+  { ssr: true },
+);
 const SetupSection = dynamic(
   () => import('@/components/sections/SetupSection').then((m) => m.SetupSection),
   { ssr: true },
@@ -57,6 +61,7 @@ export default function HomePage() {
         <WorkflowSection />
         <FeaturesSection />
         <ImpactSection />
+        <TestimonialsSection />
         <SetupSection />
         <PricingSection />
         <FaqSection />
