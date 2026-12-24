@@ -4,12 +4,13 @@
  * Animated waterfront sunset footer.
  * Sky clouds, walkers, animals, birds, and water shimmer animate via controllers/horizon.js.
  */
-export function SiteFooter() {
+export function SiteFooter({ subpage = false }: { subpage?: boolean } = {}) {
+  const p = subpage ? '/' : '';
   return (
     <footer>
       <div className="wrap end-grid">
         <div>
-          <a href="#top" className="wordmark" aria-label="PRIX home">
+          <a href={subpage ? '/' : '#top'} className="wordmark" aria-label="PRIX home">
             <svg className="wm-mark" viewBox="0 0 42 36" aria-hidden="true">
               <use href="#prix-path" />
             </svg>
@@ -26,9 +27,10 @@ export function SiteFooter() {
         </div>
         <div>
           <b>Explore</b>
-          <a href="#workflow">Walkthrough</a>
-          <a href="#explorer">Impact map</a>
-          <a href="#setup">Workflow builder</a>
+          <a href={`${p}#workflow`}>Walkthrough</a>
+          <a href={`${p}#explorer`}>Impact map</a>
+          <a href={`${p}#setup`}>Workflow builder</a>
+          <a href={subpage ? '/pricing' : '#pricing'}>Pricing</a>
         </div>
         <div>
           <b>Resources</b>
@@ -46,7 +48,7 @@ export function SiteFooter() {
           >
             Action inputs
           </a>
-          <a href="#faq">FAQ</a>
+          <a href={`${p}#faq`}>FAQ</a>
         </div>
         <div>
           <b>Project</b>

@@ -91,7 +91,6 @@ export const metadata: Metadata = {
   },
   other: {
     'msapplication-TileColor': SITE.brandColor,
-    'og:image:itemprop': 'image',
   },
 };
 

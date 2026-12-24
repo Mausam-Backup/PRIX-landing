@@ -7,7 +7,7 @@ export const SITE_URL = (
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : '') ||
-  'https://prix-landing-page.vercel.app'
+  'https://prix-landing-52os.vercel.app'
 ).replace(/\/+$/, '');
 
 export const SITE = {
@@ -29,7 +29,7 @@ export const SITE = {
   authorUrl: 'https://github.com/Rachit-Tiwari-7',
   repoUrl: 'https://github.com/Rachit-Tiwari-7/PRIX',
   landingRepoUrl: 'https://github.com/Mausam5055/prix-landing-page',
-  ogImage: `${SITE_URL}/assets/images/og-image.jpg`,
+  ogImage: `${SITE_URL}/assets/images/og-banner.jpg?v=2`,
   ogSquare: `${SITE_URL}/assets/images/og-square.jpg`,
   ogAlt: 'PRIX — Trace the change. AI code review for GitHub Actions over a sunset waterfront skyline.',
   keywords: [

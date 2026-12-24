@@ -2,7 +2,8 @@
  * Site header navbar (matte black pill in light mode, citron volt pill in dark mode).
  * Interactive runner, mobile drawer, and theme toggle bind via controllers/main.js & experience.js.
  */
-export function SiteHeader() {
+export function SiteHeader({ subpage = false }: { subpage?: boolean } = {}) {
+  const p = subpage ? '/' : '';
   return (
     <>
       <a className="skip" href="#main">
@@ -10,7 +11,7 @@ export function SiteHeader() {
       </a>
       <header className="mast">
         <div className="wrap bar">
-          <a href="#top" className="wordmark" aria-label="PRIX home">
+          <a href={subpage ? '/' : '#top'} className="wordmark" aria-label="PRIX home">
             <svg className="wm-mark" viewBox="0 0 42 36" aria-hidden="true">
               <use href="#prix-path" />
             </svg>
@@ -21,11 +22,12 @@ export function SiteHeader() {
           </a>
           <nav aria-label="Main" id="nav">
             <span id="runner" aria-hidden="true" />
-            <a href="#workflow">How it works</a>
-            <a href="#features">Features</a>
-            <a href="#explorer">Impact map</a>
-            <a href="#faq">FAQ</a>
-            <a href="#contact">Contact</a>
+            <a href={`${p}#workflow`}>How it works</a>
+            <a href={`${p}#features`}>Features</a>
+            <a href={`${p}#explorer`}>Impact map</a>
+            <a href={subpage ? '/pricing' : '#pricing'}>Pricing</a>
+            <a href={`${p}#faq`}>FAQ</a>
+            <a href={`${p}#contact`}>Contact</a>
             <a
               className="phone-docs"
               href="https://github.com/Rachit-Tiwari-7/PRIX"
@@ -53,7 +55,7 @@ export function SiteHeader() {
                 <use className="day" href="#sun" />
               </svg>
             </button>
-            <a className="button dark small" href="#setup">
+            <a className="button dark small" href={`${p}#setup`}>
               Get started
             </a>
             <button
