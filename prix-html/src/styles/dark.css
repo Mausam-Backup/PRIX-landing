@@ -529,14 +529,15 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
    8. FAQ (.faq): Calm obsidian band (replaces bruised #1b1722)
    -------------------------------------------------------------------------- */
 [data-theme=dark] .faq{--field:#0f0f14;background:var(--field)}
+[data-theme=dark] .faq-cut{background:#0a0a0d}
 [data-theme=dark] .contact-cut{background-color:#0f0f14}
-[data-theme=dark] .faq-trace{opacity:.38}
-[data-theme=dark] .faq-trace .ft-lines{stroke:rgba(255,255,255,.11)}
-[data-theme=dark] .faq-trace .ft-cross{stroke:rgba(255,255,255,.16)}
-[data-theme=dark] .faq-trace .ft-ring{stroke:rgba(255,255,255,.18)}
-[data-theme=dark] .faq-trace .ft-dot{fill:var(--soft)}
-[data-theme=dark] .faq-trace .ft-pulse.p1,[data-theme=dark] .faq-trace .ft-pulse.p3{stroke:var(--accent)}
-[data-theme=dark] .faq-trace .ft-pulse.p2,[data-theme=dark] .faq-trace .ft-pulse.p4{stroke:var(--green)}
+[data-theme=dark] .faq-trace{opacity:.82}
+[data-theme=dark] .faq-trace .ft-lines{stroke:rgba(255,255,255,.32)}
+[data-theme=dark] .faq-trace .ft-cross{stroke:rgba(255,255,255,.42)}
+[data-theme=dark] .faq-trace .ft-ring{stroke:rgba(255,255,255,.46)}
+[data-theme=dark] .faq-trace .ft-dot{fill:var(--accent);opacity:.9}
+[data-theme=dark] .faq-trace .ft-pulse.p1,[data-theme=dark] .faq-trace .ft-pulse.p3{stroke:var(--accent);opacity:1}
+[data-theme=dark] .faq-trace .ft-pulse.p2,[data-theme=dark] .faq-trace .ft-pulse.p4{stroke:#c79ef0;opacity:.92}
 [data-theme=dark] #faq-heading em{color:var(--ink)}
 [data-theme=dark] #faq-heading svg{stroke:var(--accent)}
 [data-theme=dark] .faq .lookup label{background:#14141a;border-color:var(--line-strong);box-shadow:none}

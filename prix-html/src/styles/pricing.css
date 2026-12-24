@@ -5,7 +5,7 @@
   padding: clamp(82px, 8.5vw, 128px) 0;
   background: var(--paper);
   color: var(--ink);
-  border-top: 1px solid var(--line);
+  border-top: 0;
   overflow: clip;
 }
 
@@ -566,7 +566,8 @@
 }
 
 [data-theme="dark"] .price-features li svg {
-  stroke: #b9b9c8;
+  stroke: #e4e4ee;
+  stroke-width: 1.85;
 }
 
 [data-theme="dark"] .price-features code {
