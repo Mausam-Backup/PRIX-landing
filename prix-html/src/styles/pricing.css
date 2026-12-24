@@ -1,12 +1,45 @@
 /* Editorial PRIX Pricing Section — Clean hairline architecture, custom SVGs, full light & dark themes. */
 
 .pricing-section {
+  --field: var(--paper);
   position: relative;
-  padding: clamp(82px, 8.5vw, 128px) 0;
-  background: var(--paper);
+  margin-top: var(--bank, 0px);
+  padding: clamp(68px, 7.2vw, 112px) 0 clamp(82px, 8.5vw, 128px);
+  background: var(--field);
   color: var(--ink);
   border-top: 0;
-  overflow: clip;
+  overflow: visible;
+}
+
+.pricing-section.pricing-standalone {
+  margin-top: 0;
+}
+
+/* Sculpted step-wave passage directly between dark #setup and #pricing */
+.pricing-cut {
+  top: auto;
+  background: var(--night, #100f1b);
+  fill: var(--paper);
+}
+
+.pricing-cut svg {
+  transform: scaleX(-1);
+}
+
+.pricing-cut svg path {
+  fill: var(--paper);
+}
+
+[data-theme="dark"] .pricing-cut {
+  background: #100f1b;
+}
+
+[data-theme="dark"] .pricing-cut svg path {
+  fill: #0a0a0d;
+  stroke: rgba(236, 236, 248, 0.34);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 -1px 8px rgba(212, 242, 68, 0.16));
 }
 
 /* Subtle architectural grid wash */
@@ -465,7 +498,8 @@
    DARK THEME — Exact editorial matte charcoal + crisp inverted white Team card
    ========================================================================== */
 [data-theme="dark"] .pricing-section {
-  background: #0a0a0d;
+  --field: #0a0a0d;
+  background: var(--field);
   color: #ececf1;
   border-top-color: rgba(255, 255, 255, 0.08);
 }

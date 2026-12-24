@@ -202,6 +202,7 @@ export function PricingSection({ standalone = false }: { standalone?: boolean })
       className={`pricing-section${standalone ? ' pricing-standalone' : ''}`}
       aria-labelledby="pricing-heading"
     >
+      {!standalone && <div className="passage pricing-cut" aria-hidden="true" />}
       <div className="wrap pricing-inner">
         <div className="pricing-eyebrow-row">
           <PricingStackEmblem />
