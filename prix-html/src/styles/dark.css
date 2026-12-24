@@ -147,9 +147,11 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
   [data-theme=dark] .hero .hero-shell:before,
   [data-theme=dark] .hero .hero-shell:after{content:none}
   [data-theme=dark] .hero .hero-inner{
-    border:1px solid rgba(255,255,255,.10);
-    border-radius:14px;
-    box-shadow:0 12px 32px rgba(0,0,0,.45);
+    border:0;
+    border-radius:0;
+    background:transparent;
+    overflow:visible;
+    box-shadow:none;
   }
 }
 [data-theme=dark] .hero .hero-inner:after{content:none}
@@ -584,7 +586,8 @@ html[data-theme=dark] .mast .wordmark svg.wm-mark{color:var(--accent);fill:var(-
 
 /* Mobile hero stacked panel seams (after base rules so cascade wins). */
 @media(max-width:760px){
-  [data-theme=dark] .chip-panel{border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
-  [data-theme=dark] .plate{border-bottom:1px solid rgba(255,255,255,.08)}
-  [data-theme=dark] .readout{border-bottom:0}
+  [data-theme=dark] .chip-panel{border:1px solid rgba(255,255,255,.09)}
+  [data-theme=dark] .plate{border:1px solid rgba(255,255,255,.08)}
+  [data-theme=dark] .plate #headline{color:rgba(29,21,32,.86)}
+  [data-theme=dark] .readout{border:1px solid rgba(255,255,255,.09)}
 }

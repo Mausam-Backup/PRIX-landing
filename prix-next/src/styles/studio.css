@@ -463,25 +463,33 @@
   .board-label{font-size:.735rem}
 }
 @media(max-width:760px){
-  .hero .hero-inner{display:grid;grid-template-columns:1fr;grid-template-rows:clamp(302px,85vw,460px) auto auto;gap:0;height:auto;max-width:520px;margin:15px auto 19px}
-  .hero .figure{width:98%}
-  .chip-panel{grid-area:1/1}
-  .plate{grid-area:2/1;padding:16px 17px 13px}
-  .plate #headline{max-width:145px;font-size:1rem}
-  .plate .button{padding-inline:12px;font-size:.8rem;min-height:39px}
-  .readout{grid-area:3/1;padding:17px 21px;gap:10px}
-  .power-state,.board-label{font-size:.7rem}
-  .hero .chip-panel #replay-key{font-size:.74rem}
-  .dial-actions{font-size:.85rem}
-  .dial-head{font-size:.76rem}
-  .dial-actions>*{min-height:36px}
-  .matrix-wrap{width:77%}
+  /* Calm, airy 3-card mobile hero (desktop untouched) */
+  .hero .hero-inner{display:grid;grid-template-columns:1fr;grid-template-rows:clamp(270px,74vw,380px) auto auto;gap:12px;height:auto;max-width:520px;margin:14px auto 22px}
+  .chip-panel,.plate,.readout{border-radius:16px}
+  .hero .figure{width:96%}
+  .chip-panel{grid-area:1/1;border:1px solid var(--line)}
+  .chip-panel .board-label{inset:14px 16px auto;font-size:.69rem}
+  .chip-panel .power-state{left:16px;bottom:14px;font-size:.68rem}
+  .chip-panel .motion-key{bottom:10px;right:12px;width:32px;height:32px}
+  .hero .chip-panel #replay-key{right:50px;font-size:.7rem;padding-inline:10px}
+  .plate{grid-area:2/1;grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;text-align:center;padding:24px 20px 22px;gap:14px;border:1px solid rgba(35,35,30,.08)}
+  .plate .draft{grid-area:1/1;width:min(82%,290px);max-height:none;margin-inline:auto}
+  .plate #headline{grid-area:2/1;max-width:26ch;font-size:.98rem;font-weight:520;letter-spacing:-.02em;color:rgba(35,35,30,.82)}
+  .plate .button{grid-area:3/1;width:100%;max-width:240px;min-height:44px;padding-inline:20px;font-size:.9rem;justify-content:center;margin-top:2px}
+  .readout{grid-area:3/1;padding:22px 20px 18px;gap:16px;border:1px solid rgba(255,255,255,.06)}
+  .readout .dial-head{justify-content:center;font-size:.72rem;letter-spacing:.03em;color:rgba(246,246,236,.7)}
+  .readout .dial-head #quantity-code{display:none}
+  .matrix-wrap{width:min(80%,290px)}
+  .dial-actions{padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);font-size:.84rem;gap:12px}
+  .dial-actions>*{min-height:38px}
 }
 @media(max-width:360px){
-  .plate .button{font-size:.74rem;gap:6px;padding-inline:10px}
+  .plate{padding:20px 16px 18px;gap:12px}
   .plate #headline{font-size:.9rem}
+  .plate .button{font-size:.84rem;min-height:42px}
+  .readout{padding:18px 16px 14px;gap:14px}
+  .dial-actions{font-size:.8rem}
   .power-state,.board-label{font-size:.64rem}
-  .hero .chip-panel #replay-key{padding-inline:8px}
 }
 /* The contact panel and the illustrated harbor share one continuous sky. */
 .hero{display:flow-root}
