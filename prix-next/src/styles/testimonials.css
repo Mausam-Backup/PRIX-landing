@@ -3,10 +3,121 @@
 
 .testimonials {
   position: relative;
-  padding: clamp(64px, 7vw, 112px) 0 clamp(76px, 8vw, 120px);
+  padding: clamp(20px, 2.6vw, 40px) 0 clamp(76px, 8vw, 120px);
   background: var(--paper);
   color: var(--ink);
   overflow: clip;
+}
+
+/* Precision CAD/circuit SVG separator bridging #explorer -> #testimonials */
+.tm-sep-wrap {
+  margin-bottom: clamp(22px, 2.6vw, 38px);
+}
+
+.tm-sep-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tm-sep-base path {
+  stroke: rgba(48, 21, 47, 0.14);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tm-sep-base .tm-sep-sub {
+  stroke: rgba(48, 21, 47, 0.08);
+  stroke-width: 1;
+}
+
+.tm-sep-ticks path {
+  stroke: rgba(48, 21, 47, 0.22);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.tm-sep-vias circle {
+  fill: var(--paper);
+  stroke: rgba(48, 21, 47, 0.28);
+  stroke-width: 1.3;
+}
+
+.tm-sep-pulse {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.12 0.88;
+  stroke-dashoffset: 0.12;
+  opacity: 0.88;
+  animation: tm-signal-flow 6.8s linear infinite;
+}
+
+.tm-sep-pulse.is-left {
+  stroke: #763984;
+}
+
+.tm-sep-pulse.is-right {
+  stroke: #176644;
+  animation-delay: -3.4s;
+}
+
+.tm-sep-pulse.is-sub-l {
+  stroke: #a64a22;
+  stroke-width: 1.4;
+  stroke-dasharray: 0.09 0.91;
+  opacity: 0.56;
+  animation-duration: 8.6s;
+  animation-delay: -1.8s;
+}
+
+.tm-sep-pulse.is-sub-r {
+  stroke: #176644;
+  stroke-width: 1.4;
+  stroke-dasharray: 0.09 0.91;
+  opacity: 0.5;
+  animation-duration: 9.2s;
+  animation-delay: -5.2s;
+}
+
+@keyframes tm-signal-flow {
+  from { stroke-dashoffset: 0.14; }
+  to { stroke-dashoffset: -1.04; }
+}
+
+.tm-sep-ring {
+  fill: var(--paper);
+  stroke: rgba(48, 21, 47, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 3.5;
+}
+
+.tm-sep-halo {
+  fill: none;
+  stroke: rgba(118, 57, 132, 0.36);
+  stroke-width: 1.4;
+  transform-origin: 0 0;
+  animation: tm-core-halo 4.8s ease-out infinite;
+}
+
+@keyframes tm-core-halo {
+  0% { transform: scale(0.65); opacity: 0.72; }
+  70% { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.tm-sep-diamond {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.tm-sep-dot {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 1.25;
 }
 
 .tm-top {
@@ -14,8 +125,8 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  border-top: 0;
   margin-bottom: clamp(28px, 3.4vw, 44px);
 }
 
@@ -413,6 +524,58 @@
 /* ==========================================================================
    DARK THEME — Matte obsidian editorial harmony (zero slop glow)
    ========================================================================== */
+[data-theme="dark"] .tm-sep-base path {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .tm-sep-base .tm-sep-sub {
+  stroke: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .tm-sep-ticks path {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="dark"] .tm-sep-vias circle {
+  fill: #0f0f11;
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="dark"] .tm-sep-pulse.is-left {
+  stroke: rgba(255, 255, 255, 0.62);
+}
+
+[data-theme="dark"] .tm-sep-pulse.is-right {
+  stroke: var(--accent);
+}
+
+[data-theme="dark"] .tm-sep-pulse.is-sub-l {
+  stroke: rgba(212, 242, 68, 0.56);
+}
+
+[data-theme="dark"] .tm-sep-pulse.is-sub-r {
+  stroke: rgba(255, 255, 255, 0.36);
+}
+
+[data-theme="dark"] .tm-sep-ring {
+  fill: #0f0f11;
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] .tm-sep-halo {
+  stroke: rgba(212, 242, 68, 0.42);
+}
+
+[data-theme="dark"] .tm-sep-diamond {
+  fill: #141418;
+  stroke: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="dark"] .tm-sep-dot {
+  fill: var(--accent);
+  stroke: #101014;
+}
+
 [data-theme="dark"] .tm-eyebrow {
   color: var(--accent);
 }
@@ -606,7 +769,10 @@
   .tm-card,
   .tm-media,
   .tm-portrait,
-  .tm-body {
+  .tm-body,
+  .tm-sep-pulse,
+  .tm-sep-halo {
     transition: none !important;
+    animation: none !important;
   }
 }

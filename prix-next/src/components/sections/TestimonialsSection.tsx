@@ -86,6 +86,52 @@ export function TestimonialsSection() {
 
   return (
     <section id="testimonials" className="testimonials" aria-labelledby="tm-heading">
+      {/* Precision animated CAD/circuit section separator bridging #explorer -> #testimonials */}
+      <div className="wrap tm-sep-wrap" aria-hidden="true">
+        <svg className="tm-sep-svg" viewBox="0 0 1200 68" preserveAspectRatio="xMidYMid meet" fill="none">
+          <g className="tm-sep-base">
+            <path d="M0 34 H210 L238 18 H440 L468 34 H564" />
+            <path d="M1200 34 H990 L962 18 H760 L732 34 H636" />
+            <path className="tm-sep-sub" d="M110 34 L138 50 H488 L516 34" />
+            <path className="tm-sep-sub" d="M1090 34 L1062 50 H712 L684 34" />
+          </g>
+
+          {/* Slow calm signal pulses traveling inward from both edges */}
+          <path className="tm-sep-pulse is-left" pathLength="1" d="M0 34 H210 L238 18 H440 L468 34 H564" />
+          <path className="tm-sep-pulse is-right" pathLength="1" d="M1200 34 H990 L962 18 H760 L732 34 H636" />
+          <path className="tm-sep-pulse is-sub-l" pathLength="1" d="M110 34 L138 50 H488 L516 34" />
+          <path className="tm-sep-pulse is-sub-r" pathLength="1" d="M1090 34 L1062 50 H712 L684 34" />
+
+          {/* Tiny CAD registration crosshairs */}
+          <g className="tm-sep-ticks">
+            <path d="M339 13 V23 M334 18 H344" />
+            <path d="M861 13 V23 M856 18 H866" />
+            <path d="M312 45 V55 M307 50 H317" />
+            <path d="M888 45 V55 M883 50 H893" />
+          </g>
+
+          {/* Anchor vias along elbow bends */}
+          <g className="tm-sep-vias">
+            <circle cx="110" cy="34" r="3" />
+            <circle cx="238" cy="18" r="2.8" />
+            <circle cx="440" cy="18" r="2.8" />
+            <circle cx="516" cy="34" r="2.6" />
+            <circle cx="684" cy="34" r="2.6" />
+            <circle cx="760" cy="18" r="2.8" />
+            <circle cx="962" cy="18" r="2.8" />
+            <circle cx="1090" cy="34" r="3" />
+          </g>
+
+          {/* Center routing reticle & breathing core */}
+          <g className="tm-sep-core" transform="translate(600 34)">
+            <circle className="tm-sep-halo" r="14" />
+            <circle className="tm-sep-ring" r="18" />
+            <rect className="tm-sep-diamond" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)" />
+            <circle className="tm-sep-dot" r="4" />
+          </g>
+        </svg>
+      </div>
+
       <div className="wrap">
         <div className="tm-top">
           <div className="tm-heading-group">
