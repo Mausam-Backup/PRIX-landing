@@ -8,16 +8,7 @@ Open `index.html` directly, or run the following from the `frontend` directory w
 
 ```sh
 npm run dev
-```
-
-The local preview listens on [127.0.0.1:4173](http://127.0.0.1:4173/). Set `PORT` to change the port. All runtime assets are included. There is no dependency installation step.
-
-## Publish
-
-Run `npm run build`. Upload the contents of `dist/` to a static host. For GitHub Pages in a repository with other projects, choose GitHub Actions as the Pages source and upload `frontend/dist/` as the Pages artifact. The site uses relative links so it can run under a repository subpath.
-
-Optionally set `SITE_URL` to the full site URL, including its subpath, before building. The build will make the social preview image URL absolute. The website needs no API keys or environment secrets.
-
+``
 ## Opening sequence
 
 On both desktop and phones, the intro plays automatically on load, refresh, and Reset. Scrolling, swiping, or pressing a navigation key during the sequence finishes it immediately. The circuit lights continue while the chip is visible. The animation plays 241 vector frames, from 0 through 240. The tile connects at frame 152. The dust, lighting and headline follow. The opening uses the same ivory backdrop in both themes. The selected theme appears as the panels come into view.
